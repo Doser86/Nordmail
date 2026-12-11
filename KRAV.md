@@ -221,6 +221,14 @@
 - ⬜ Deling av CalDAV-kalendere (ingen felles standard; gjøres hos leverandøren).
 - ⬜ Redigere eksisterende avtaler, svare på invitasjoner fra innboksen.
 
+## 0.8.0 – kontakter og grupper
+
+- Microsoft-kontakter (Outlook/Microsoft 365) hentes automatisk via Graph, og nye, endrede og slettede kontakter skrives tilbake.
+- CardDAV-kontakter kan redigeres og slettes på serveren.
+- Kontakter uten server lagres bare i Nordmail.
+- Kontaktgrupper med medlemmer (e-postadresser, virker på tvers av kontoer).
+- «Send e-post til gruppen», og gruppenavnet kan skrives i Til/Kopi/Blindkopi.
+
 ## 0.7.0
 - ✅ Videomøte på nye avtaler: Teams (Microsoft lager møtet når kalenderen tillater det), Jitsi (gratis, uten konto) eller innlimt lenke (Meet, Zoom, Webex).
 - ✅ «Bli med»-knapp i kalenderen (detaljkort, uke/dag) og i e-post (invitasjoner og vanlige e-poster med møtelenke).

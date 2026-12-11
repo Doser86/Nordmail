@@ -166,4 +166,32 @@ async function respond(accountId, uid, response, comment) {
   return true;
 }
 
-module.exports = { syncCalendars, createEvent, deleteEvent, listShares, share, unshare, respond };
+// ---------- Kontakter ----------
+const contactBody = (c) => ({
+  displayName: c.name, givenName: c.name.split(' ').slice(0, -1).join(' ') || c.name, surname: c.name.split(' ').length > 1 ? c.name.split(' ').slice(-1)[0] : undefined,
+  emailAddresses: c.email ? [{ address: c.email, name: c.name }] : [],
+  businessPhones: c.phone ? [c.phone] : [], companyName: c.company || null, jobTitle: c.title || null, personalNotes: c.notes || null,
+});
+
+async function syncContacts(accountId) {
+  const acc = account(accountId);
+  const d = db.get();
+  const list = await all(acc, '/me/contacts?$top=500&$select=id,displayName,emailAddresses,businessPhones,mobilePhone,homePhones,companyName,jobTitle,personalNotes');
+  db.tx(() => {
+    d.prepare("DELETE FROM contacts WHERE account_id = ? AND provider = 'graph'").run(accountId);
+    for (const c of list) {
+      const email = c.emailAddresses?.[0]?.address || '';
+      const name = c.displayName || email;
+      if (!name) continue;
+      d.prepare(`INSERT OR REPLACE INTO contacts(id, account_id, name, email, phone, company, title, notes, provider, remote_id, updated) VALUES(?,?,?,?,?,?,?,?,?,?,?)`)
+        .run(`${accountId}:gc:${crypto.createHash('sha1').update(c.id).digest('hex').slice(0, 14)}`, accountId, name, email, c.mobilePhone || c.businessPhones?.[0] || c.homePhones?.[0] || '',
+          c.companyName || '', c.jobTitle || '', c.personalNotes || '', 'graph', c.id, Date.now());
+    }
+  });
+  return list.length;
+}
+async function createContact(accountId, c) { await g(account(accountId), '/me/contacts', { method: 'POST', body: contactBody(c) }); return syncContacts(accountId); }
+async function updateContact(row, c) { await g(account(row.account_id), `/me/contacts/${encodeURIComponent(row.remote_id)}`, { method: 'PATCH', body: contactBody(c) }); return syncContacts(row.account_id); }
+async function deleteContact(row) { await g(account(row.account_id), `/me/contacts/${encodeURIComponent(row.remote_id)}`, { method: 'DELETE' }); db.get().prepare('DELETE FROM contacts WHERE id = ?').run(row.id); }
+
+module.exports = { syncCalendars, createEvent, deleteEvent, listShares, share, unshare, respond, syncContacts, createContact, updateContact, deleteContact };

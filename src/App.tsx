@@ -8,7 +8,7 @@ import {
 import * as data from './data/mock';
 import logo from './assets/nordmail-icon.svg';
 import { loadBg, saveBg, bgUrl, type BgPref } from './backgrounds';
-import type { Account, Attachment, CalendarEvent, Contact, Draft, Folder, Message, Person, Signature, Theme, View } from './types';
+import type { Account, Attachment, CalendarEvent, Contact, ContactGroup, Draft, Folder, Message, Person, Signature, Theme, View } from './types';
 import { nm, toMessage, type AccountInfo, type Invite, type LiveCalendar, type LiveEvent, type NmEvent } from './backend';
 import { FolderPane } from './components/FolderPane';
 import { MessageList, type Filter } from './components/MessageList';
@@ -72,6 +72,7 @@ export default function App() {
   const [messages, setMessages] = useState<Message[]>(nm ? [] : data.messages);
   const [folders, setFolders] = useState<Folder[]>(nm ? [] : data.folders.map(localFolderName));
   const [contacts, setContacts] = useState<Contact[]>(nm ? [] : data.contacts);
+  const [groups, setGroups] = useState<ContactGroup[]>([]);
   const [signatures, setSignaturesState] = useState<Signature[]>(data.signatures);
   const [sigDefaults, setSigDefaultsState] = useState<Record<string, string>>(nm ? {} : { jobb: 'jobb', firma: 'firma', hotmail: 'kort', gmail: 'kort' });
   const sigSaveTimer = useRef<number | null>(null);
@@ -134,6 +135,7 @@ export default function App() {
     void tr;
     nm.settings.get('sigDefaults').then((d) => setSigDefaultsState((d as Record<string, string>) || {})).catch(() => {});
     setContacts(ct);
+    nm.groups.list().then(setGroups).catch(() => {});
     setCalendars(cals);
     setEvents(toEvents(evs));
     nm.calendar.status().then((st) => setCalStatus(Object.fromEntries(st.map((x) => [x.id, x.status])))).catch(() => {});
@@ -167,7 +169,7 @@ export default function App() {
       } else if (e.type === 'calendar') {
         loadCalendar().catch(() => {});
         if (e.status === 'error' && e.error && e.accountId) setToast({ text: tl('Kalenderen for {0} kunne ikke hentes: {1}', accounts.find((a) => a.id === e.accountId)?.email ?? '', String(e.error)), ms: 8000 });
-      } else if (e.type === 'contacts') srv.contacts.list().then(setContacts);
+      } else if (e.type === 'contacts') { srv.contacts.list().then(setContacts); srv.groups.list().then(setGroups); }
       else if (e.type === 'progress') { const p = e as unknown as { label: string; done: number; total?: number }; setProgress(p.total && p.done >= p.total ? null : p); }
       else if (e.type === 'compose') {
         const c = e as unknown as { to?: string; cc?: string; subject?: string; body?: string };
@@ -239,8 +241,10 @@ export default function App() {
       const k = p.email.toLowerCase();
       if (k && !own.has(k) && !map.has(k)) map.set(k, p);
     }
-    return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, locale()));
-  }, [contacts, messages, accounts]);
+    const ppl = [...map.values()].sort((a, b) => a.name.localeCompare(b.name, locale()));
+    const grp = groups.filter((g) => g.members.length).map((g) => ({ name: g.name, email: `group:${g.id}`, members: g.members.map((m) => m.email) }));
+    return [...grp, ...ppl];
+  }, [contacts, messages, accounts, groups]);
 
   const folderTitle = useMemo(() => {
     if (search.trim()) return tl("Søkeresultater");
@@ -913,11 +917,41 @@ export default function App() {
     ] : []),
     ...(c.phone ? [{ label: tl("Kopier telefonnummer"), icon: Copy, onClick: () => copy(c.phone!, tl("Nummeret")) }] : []),
     'sep',
-    { label: tl("Slett kontakt"), icon: Trash2, danger: true, onClick: () => setDialog({
-      title: tl("Slette {0}?", c.name), message: srv && c.id.includes(':card:') ? tl("Kontakten fjernes fra Nordmail. Den finnes fortsatt på kontaktserveren.") : undefined, confirmLabel: tl("Slett"), danger: true,
-      onConfirm: () => { setContacts((cs) => cs.filter((x) => x.id !== c.id)); srv?.contacts.delete(c.id).catch(err); setToast({ text: tl("{0} er slettet fra kontakter", c.name) }); },
-    }) },
+    { label: tl("Slett kontakt"), icon: Trash2, danger: true, onClick: () => deleteContact(c) },
   ]);
+
+  const deleteContact = (c: Contact) => setDialog({
+    title: tl("Slette {0}?", c.name),
+    message: c.provider === 'graph' ? tl("Kontakten slettes også fra Microsoft-kontoen.") : c.provider === 'carddav' ? tl("Kontakten slettes også fra kontaktserveren.") : undefined,
+    confirmLabel: tl("Slett"), danger: true,
+    onConfirm: async () => {
+      if (srv) { try { await srv.contacts.delete(c.id); setContacts(await srv.contacts.list()); } catch (e) { err(e); return; } }
+      else setContacts((cs) => cs.filter((x) => x.id !== c.id));
+      setToast({ text: tl("{0} er slettet fra kontakter", c.name) });
+    },
+  });
+  const saveContact = async (id: string | null, accountId: string | null, c: Partial<Contact>) => {
+    try {
+      if (srv) { if (id) await srv.contacts.update(id, c); else await srv.contacts.create(accountId, c); setContacts(await srv.contacts.list()); }
+      else if (id) setContacts((cs) => cs.map((x) => (x.id === id ? { ...x, ...c } : x)));
+      else setContacts((cs) => [...cs, { id: `c-${Date.now()}`, accountId: accountId ?? '', name: c.name!, email: c.email ?? '', ...c, provider: 'local' } as Contact]);
+      setToast({ text: id ? tl("Kontakten er lagret") : tl("{0} er lagt til i kontakter", c.name ?? '') });
+      return true;
+    } catch (e) { err(e); return false; }
+  };
+  const saveGroup = async (g: Partial<ContactGroup>) => {
+    try {
+      let id = g.id ?? null;
+      if (srv) { id = await srv.groups.save(g); setGroups(await srv.groups.list()); }
+      else { id = id ?? `grp-${Date.now()}`; const ng = { id, name: g.name!, color: g.color ?? null, members: g.members ?? [] }; setGroups((x) => [...x.filter((y) => y.id !== id), ng]); }
+      setToast({ text: tl("Gruppen «{0}» er lagret", g.name ?? '') });
+      return id;
+    } catch (e) { err(e); return null; }
+  };
+  const deleteGroup = (g: ContactGroup) => setDialog({
+    title: tl("Slette gruppen «{0}»?", g.name), message: tl("Kontaktene i gruppen slettes ikke."), confirmLabel: tl("Slett"), danger: true,
+    onConfirm: async () => { if (srv) { try { await srv.groups.remove(g.id); setGroups(await srv.groups.list()); } catch (e) { err(e); } } else setGroups((x) => x.filter((y) => y.id !== g.id)); },
+  });
 
   const deleteEvent = (ev: CalendarEvent) => setDialog({
     title: tl("Slette «{0}»?", ev.title), message: tl("Avtalen slettes fra kalenderen på serveren."), confirmLabel: tl("Slett"), danger: true,
@@ -1163,9 +1197,9 @@ export default function App() {
               onAddAccount={() => setWizard(true)} onAccountsChanged={() => loadAll()} onUpdateAccount={updateAccount} toast={(text) => setToast({ text, ms: 8000 })} />
           )}
           {view === 'contacts' && (
-            <ContactsView contacts={contacts} accounts={accounts} search={search}
-              onMail={(email) => setCompose({ mode: 'new', source: null, to: email })}
-              onContext={contactMenu} />
+            <ContactsView contacts={contacts} groups={groups} accounts={accounts} people={people} search={search}
+              onMail={(to) => setCompose({ mode: 'new', source: null, to })}
+              onContext={contactMenu} onSaveContact={saveContact} onDeleteContact={deleteContact} onSaveGroup={saveGroup} onDeleteGroup={deleteGroup} />
           )}
         </div>
       </div>

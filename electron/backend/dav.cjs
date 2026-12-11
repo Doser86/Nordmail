@@ -101,7 +101,7 @@ async function syncContacts(accountId) {
         try { card = new ICAL.Component(ICAL.parse(v.data)); } catch { continue; }
         const name = vcardValue(card, 'fn') || vcardValue(card, 'n') || vcardValue(card, 'email');
         if (!name) continue;
-        d.prepare('INSERT OR REPLACE INTO contacts(id, account_id, name, email, phone, company, title, remote_href, etag, vcard) VALUES(?,?,?,?,?,?,?,?,?,?)')
+        d.prepare("INSERT OR REPLACE INTO contacts(id, account_id, name, email, phone, company, title, remote_href, etag, vcard, provider) VALUES(?,?,?,?,?,?,?,?,?,?,'carddav')")
           .run(`${accountId}:card:${crypto.createHash('sha1').update(v.url).digest('hex').slice(0, 12)}`, accountId, name,
             vcardValue(card, 'email').replace(/^mailto:/i, ''), vcardValue(card, 'tel').replace(/^tel:/i, ''), vcardValue(card, 'org'), vcardValue(card, 'title'), v.url, v.etag || null, v.data);
         n++;
@@ -197,4 +197,20 @@ async function testDav(url, user, password) {
   return res;
 }
 
-module.exports = { syncCalendars, syncContacts, createEvent, deleteEvent, createContact, testDav, eventsFromIcs, buildIcs };
+function vcardFor(uid, ct) {
+  return ['BEGIN:VCARD', 'VERSION:3.0', `UID:${uid}`, `FN:${esc(ct.name)}`, `N:${esc(ct.name)};;;;`, ct.email ? `EMAIL;TYPE=INTERNET:${ct.email}` : null,
+    ct.phone ? `TEL:${ct.phone}` : null, ct.company ? `ORG:${esc(ct.company)}` : null, ct.title ? `TITLE:${esc(ct.title)}` : null, ct.notes ? `NOTE:${esc(ct.notes)}` : null, 'END:VCARD'].filter(Boolean).join('\r\n');
+}
+async function updateContact(row, ct) {
+  const c = await davClient(account(row.account_id), 'carddav');
+  const uid = (String(row.vcard || '').match(/^UID:(.+)$/m) || [])[1]?.trim() || crypto.randomUUID();
+  await c.updateVCard({ vCard: { url: row.remote_href, etag: row.etag || undefined, data: vcardFor(uid, ct) } });
+  await syncContacts(row.account_id);
+}
+async function deleteContact(row) {
+  const c = await davClient(account(row.account_id), 'carddav');
+  await c.deleteVCard({ vCard: { url: row.remote_href, etag: row.etag || undefined } });
+  db.get().prepare('DELETE FROM contacts WHERE id = ?').run(row.id);
+}
+
+module.exports = { updateContact, deleteContact, syncCalendars, syncContacts, createEvent, deleteEvent, createContact, testDav, eventsFromIcs, buildIcs };

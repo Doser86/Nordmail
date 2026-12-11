@@ -182,6 +182,12 @@ function loadBackend() {
 
 const initialSyncDone = new Set();
 // Kalender hentes automatisk for alle kontoer (Microsoft via Graph, andre via CalDAV hvis den finnes)
+const ctSynced = new Map();
+function syncContacts(accountId, force = true) {
+  if (!force && Date.now() - (ctSynced.get(accountId) || 0) < 10 * 60000) return Promise.resolve();
+  ctSynced.set(accountId, Date.now());
+  return require('./backend/contacts.cjs').sync(accountId).then(() => send('contacts')).catch(() => {});
+}
 const calSynced = new Map();
 function syncCalendar(accountId, force = true) {
   // den faste synken hvert 3. minutt henter kalenderen høyst hvert 10. minutt
@@ -195,9 +201,7 @@ async function syncAll() {
   for (const a of backend.accounts.list()) {
     backend.mail.syncAccount(a.id).then(() => backend.mail.watch(a.id)).catch(() => {});
     syncCalendar(a.id, false);
-    if (backend.db.get().prepare('SELECT config FROM accounts WHERE id = ?').get(a.id)?.config.includes('"dav"')) {
-      backend.dav.syncContacts(a.id).then(() => send('contacts')).catch(() => {});
-    }
+    syncContacts(a.id, false);
   }
 }
 
@@ -245,7 +249,7 @@ function registerIpc() {
   h('accounts.test', (email, config, password) => mail.testConfig(email, config, password));
   h('accounts.add', async (p) => {
     const r = await accounts.add(p);
-    if (r.ok) { mail.syncAccount(r.id).then(() => mail.watch(r.id)).catch(() => {}); syncCalendar(r.id); }
+    if (r.ok) { mail.syncAccount(r.id).then(() => mail.watch(r.id)).catch(() => {}); syncCalendar(r.id); syncContacts(r.id); }
     return r;
   });
   h('accounts.update', (id, p) => accounts.update(id, p));
@@ -259,7 +263,7 @@ function registerIpc() {
       : { provider, auth: 'oauth', serverSavesSent: true, imap: { host: 'imap.gmail.com', port: 993, secure: true, user: addr }, smtp: { host: 'smtp.gmail.com', port: 465, secure: true, user: addr } };
     if (existingId) {
       db.get().prepare('UPDATE accounts SET secret = ? WHERE id = ?').run(secrets.encrypt(t.refreshToken), existingId);
-      oauth.forget(existingId); syncCalendar(existingId);
+      oauth.forget(existingId); syncCalendar(existingId); syncContacts(existingId);
       return { ok: true, id: existingId };
     }
     const r = await accounts.add({ name: t.name || addr, email: addr, kind: provider === 'microsoft' ? (/@(outlook|hotmail|live|msn)\./i.test(addr) ? 'outlook' : 'microsoft365') : 'gmail', config, password: t.refreshToken, skipTest: true });
@@ -406,15 +410,16 @@ function registerIpc() {
   h('calendar.shares', (id) => calendar.listShares(id));
   h('calendar.share', (id, email, role) => calendar.share(id, email, role));
   h('calendar.unshare', (id, permId) => calendar.unshare(id, permId));
-  h('contacts.list', () => db.get().prepare('SELECT id, account_id AS accountId, name, email, phone, company, title FROM contacts ORDER BY name').all());
-  h('contacts.create', async (accountId, c) => {
-    const a = db.get().prepare('SELECT config FROM accounts WHERE id = ?').get(accountId);
-    if (a && J(a.config, {}).dav?.url) { await dav.createContact(accountId, c); }
-    else db.get().prepare('INSERT INTO contacts(id, account_id, name, email, phone, company, title) VALUES(?,?,?,?,?,?,?)').run(`local:${Date.now()}`, accountId || null, c.name, c.email || null, c.phone || null, c.company || null, c.title || null);
-    send('contacts');
-    return true;
-  });
-  h('contacts.delete', (id) => { db.get().prepare('DELETE FROM contacts WHERE id = ?').run(id); return true; });
+  const contacts = require('./backend/contacts.cjs');
+  const ctDone = (r) => { send('contacts'); return r; };
+  h('contacts.list', () => contacts.list());
+  h('contacts.create', async (accountId, c) => ctDone(await contacts.create(accountId, c)));
+  h('contacts.update', async (id, c) => ctDone(await contacts.update(id, c)));
+  h('contacts.delete', async (id) => ctDone(await contacts.remove(id)));
+  h('contacts.sync', async () => { await Promise.all(accounts.list().map((a) => contacts.sync(a.id).catch(() => 0))); send('contacts'); return true; });
+  h('groups.list', () => contacts.groups());
+  h('groups.save', (g) => ctDone(contacts.saveGroup(g)));
+  h('groups.remove', (id) => ctDone(contacts.removeGroup(id)));
 
   // Dra vedlegg ut av Nordmail til skrivebordet eller filbehandleren
   ipcMain.on('nm:drag', (e, file) => {

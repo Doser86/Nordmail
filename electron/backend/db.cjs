@@ -152,6 +152,11 @@ function migrate() {
     if (!db.prepare('PRAGMA table_info(events)').all().some((x) => x.name === c)) db.exec(`ALTER TABLE events ADD COLUMN ${c} ${t}`);
   }
   if (!db.prepare('PRAGMA table_info(calendars)').all().some((x) => x.name === 'meeting_providers')) db.exec('ALTER TABLE calendars ADD COLUMN meeting_providers TEXT');
+  // Kontakter fra Microsoft og grupper (fra 0.8.0)
+  const ctCols = db.prepare('PRAGMA table_info(contacts)').all().map((c) => c.name);
+  for (const [c, t] of [['provider', "TEXT DEFAULT 'local'"], ['remote_id', 'TEXT'], ['notes', 'TEXT'], ['updated', 'INTEGER']]) if (!ctCols.includes(c)) db.exec(`ALTER TABLE contacts ADD COLUMN ${c} ${t}`);
+  db.exec(`CREATE TABLE IF NOT EXISTS contact_groups (id TEXT PRIMARY KEY, name TEXT NOT NULL, color TEXT, created INTEGER);
+           CREATE TABLE IF NOT EXISTS group_members (group_id TEXT NOT NULL REFERENCES contact_groups(id) ON DELETE CASCADE, email TEXT NOT NULL, name TEXT, PRIMARY KEY (group_id, email));`);
   // Søkeindeks med raskt oppslag (fra 0.5.1). Eldre databaser bygges om én gang.
   const hasMap = db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'fts_ids'").get();
   if (!hasMap) {

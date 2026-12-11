@@ -1,6 +1,6 @@
 // Forbindelsen til motoren i skrivebordsappen. I nettleserens forhåndsvisning finnes den ikke,
 // og da brukes testdata.
-import type { Account, Contact, Folder, Message, Signature } from './types';
+import type { Account, Contact, ContactGroup, Folder, Message, Signature } from './types';
 
 export interface AccountInfo extends Account {
   auth?: 'password' | 'oauth';
@@ -71,7 +71,8 @@ export interface NordmailApi {
     status: Fn<[], { id: string; status: string | null }[]>; sync: Fn<[string?], boolean>; setLocal: Fn<[string, { visible?: boolean; color?: string | null }], boolean>;
     shares: Fn<[string], CalendarShare[]>; share: Fn<[string, string, string], CalendarShare[]>; unshare: Fn<[string, string], CalendarShare[]>;
   };
-  contacts: { list: Fn<[], Contact[]>; create: Fn<[string | null, Partial<Contact>], boolean>; delete: Fn<[string], boolean> };
+  contacts: { list: Fn<[], Contact[]>; create: Fn<[string | null, Partial<Contact>], boolean>; update: Fn<[string, Partial<Contact>], boolean>; delete: Fn<[string], boolean>; sync: Fn<[], boolean> };
+  groups: { list: Fn<[], ContactGroup[]>; save: Fn<[Partial<ContactGroup>], string>; remove: Fn<[string], boolean> };
   on: (fn: (e: NmEvent) => void) => () => void;
   setUnread: (n: number) => void;
   startDrag?: (file: string) => void;

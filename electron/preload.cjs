@@ -15,7 +15,7 @@ const names = [
   'trusted.list', 'trusted.add', 'signatures.list', 'signatures.save',
   'rules.list', 'rules.save', 'rules.remove', 'rules.run',
   'archive.exportEml', 'archive.exportMbox', 'archive.exportAccount', 'archive.importFiles', 'archive.importPst', 'archive.importAccount',
-  'dav.test', 'dav.configure', 'dav.sync', 'calendar.list', 'calendar.events', 'calendar.create', 'calendar.delete', 'calendar.status', 'calendar.sync', 'calendar.setLocal', 'calendar.shares', 'calendar.share', 'calendar.unshare', 'contacts.list', 'contacts.create', 'contacts.delete',
+  'dav.test', 'dav.configure', 'dav.sync', 'calendar.list', 'calendar.events', 'calendar.create', 'calendar.delete', 'calendar.status', 'calendar.sync', 'calendar.setLocal', 'calendar.shares', 'calendar.share', 'calendar.unshare', 'contacts.list', 'contacts.create', 'contacts.update', 'contacts.delete', 'contacts.sync', 'groups.list', 'groups.save', 'groups.remove',
 ];
 
 const api = { platform: process.platform };

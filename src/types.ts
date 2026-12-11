@@ -38,6 +38,8 @@ export interface Attachment {
 export interface Person {
   name: string;
   email: string;
+  /** Satt når forslaget er en kontaktgruppe: e-postadressene til medlemmene. */
+  members?: string[];
 }
 
 export interface Message {
@@ -98,6 +100,15 @@ export interface Contact {
   phone?: string;
   company?: string;
   title?: string;
+  notes?: string;
+  provider?: 'graph' | 'carddav' | 'local';
+}
+
+export interface ContactGroup {
+  id: string;
+  name: string;
+  color?: string | null;
+  members: { email: string; name: string }[];
 }
 
 export interface Signature {
