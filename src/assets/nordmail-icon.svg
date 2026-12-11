@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Nordmail"><title>Nordmail</title>
+  <defs>
+    <linearGradient id="bgi" x1="64" y1="40" x2="448" y2="472" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="gli" x1="256" y1="32" x2="256" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".22"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="32" y="32" width="448" height="448" rx="104" fill="url(#bgi)"/>
+  <rect x="32" y="32" width="448" height="448" rx="104" fill="url(#gli)"/>
+  <rect x="33.5" y="33.5" width="445" height="445" rx="102.5" fill="none" stroke="#FFFFFF" stroke-opacity=".18" stroke-width="3"/>
+  <path d="M120 250 L206 132 Q214 121 222 132 L262 186 L306 124 Q314 113 322 124 L392 222 Z" fill="#E0E7FF"/>
+  <path d="M184 162 L206 132 Q214 121 222 132 L244 162 L228 154 L214 168 L200 154 Z" fill="#FFFFFF"/>
+  <path d="M288 150 L306 124 Q314 113 322 124 L340 150 L326 143 L314 156 L301 143 Z" fill="#FFFFFF"/>
+  <rect x="112" y="214" width="288" height="182" rx="30" fill="#FFFFFF"/>
+  <path d="M132 236 L256 322 L380 236" fill="none" stroke="#6366F1" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

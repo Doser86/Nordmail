@@ -1,0 +1,50 @@
+# Flatpak-oppskrift for innsending til Flathub. IKKE TESTET ENNÅ.
+# Før innsending: generer generated-sources.json med flatpak-node-generator
+#   flatpak-node-generator npm ../package-lock.json -o generated-sources.json
+# og bygg lokalt: flatpak-builder --user --install build com.hoveautomasjon.Nordmail.yml
+app-id: com.hoveautomasjon.Nordmail
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+base: org.electronjs.Electron2.BaseApp
+base-version: '24.08'
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.node22
+command: nordmail
+separate-locales: false
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=x11
+  - --socket=wayland
+  - --device=dri
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.freedesktop.secrets
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --filesystem=xdg-download
+  - --filesystem=xdg-documents
+build-options:
+  append-path: /usr/lib/sdk/node22/bin
+  env:
+    NPM_CONFIG_LOGLEVEL: info
+modules:
+  - name: nordmail
+    buildsystem: simple
+    build-options:
+      env:
+        XDG_CACHE_HOME: /run/build/nordmail/flatpak-node/cache
+        npm_config_cache: /run/build/nordmail/flatpak-node/npm-cache
+        npm_config_offline: 'true'
+    build-commands:
+      - npm ci --offline
+      - npm run build
+      - npx electron-builder --linux dir --config.electronDist=/app/lib/electron 2>/dev/null || npx electron-builder --linux dir
+      - cp -a release/linux-unpacked /app/main
+      - install -Dm755 /dev/stdin /app/bin/nordmail <<< 'exec zypak-wrapper /app/main/nordmail "$@"'
+      - install -Dm644 flatpak/com.hoveautomasjon.Nordmail.desktop /app/share/applications/com.hoveautomasjon.Nordmail.desktop
+      - install -Dm644 flatpak/com.hoveautomasjon.Nordmail.metainfo.xml /app/share/metainfo/com.hoveautomasjon.Nordmail.metainfo.xml
+      - for s in 16 32 48 64 128 256 512; do install -Dm644 build/icons/${s}x${s}.png /app/share/icons/hicolor/${s}x${s}/apps/com.hoveautomasjon.Nordmail.png; done
+    sources:
+      - type: dir
+        path: ..
+      - generated-sources.json

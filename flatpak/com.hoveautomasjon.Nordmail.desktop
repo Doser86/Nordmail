@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Nordmail
+Comment=Your mail. Your way.
+Comment[nb]=E-post, kalender og kontakter
+Exec=nordmail %U
+Icon=com.hoveautomasjon.Nordmail
+Terminal=false
+Type=Application
+Categories=Office;Email;Network;
+MimeType=x-scheme-handler/mailto;
+Keywords=email;e-post;mail;kalender;kontakter;
+StartupWMClass=nordmail

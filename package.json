@@ -1,0 +1,100 @@
+{
+  "name": "nordmail",
+  "version": "0.7.0",
+  "description": "Nordmail – a modern email, calendar and contacts app for Linux. Your mail. Your way.",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p . && vite build",
+    "app": "npm run build && electron .",
+    "app:dev": "NORDMAIL_DEV_URL=http://localhost:5173 electron .",
+    "dist": "npm run build && electron-builder --linux AppImage deb"
+  },
+  "author": {
+    "name": "Doser86",
+    "email": "Doser86@users.noreply.github.com",
+    "url": "https://github.com/Doser86"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Doser86/Nordmail.git"
+  },
+  "bugs": "https://github.com/Doser86/Nordmail/issues",
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@kenjiuno/msgreader": "^1.29.0",
+    "dompurify": "^3.5.1",
+    "fflate": "^0.8.4",
+    "ical.js": "^2.2.1",
+    "imapflow": "^2.12.2",
+    "lucide-react": "^1.89.0",
+    "mailparser": "^3.15.4",
+    "nodemailer": "^10.6.6",
+    "pst-extractor": "^1.12.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsdav": "^2.5.2"
+  },
+  "devDependencies": {
+    "@types/dompurify": "^3.0.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "smtp-server": "^3.21.11",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  },
+  "private": true,
+  "build": {
+    "appId": "com.hoveautomasjon.nordmail",
+    "productName": "Nordmail",
+    "files": [
+      "dist/**",
+      "electron/**",
+      "package.json"
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Office",
+      "maintainer": "Doser86 <Doser86@users.noreply.github.com>",
+      "icon": "build/icons",
+      "executableName": "nordmail",
+      "desktop": {
+        "entry": {
+          "Name": "Nordmail",
+          "Comment": "Your mail. Your way.",
+          "StartupWMClass": "nordmail",
+          "Categories": "Office;Email;Network;",
+          "Keywords": "email;e-post;mail;kalender;kontakter;",
+          "MimeType": "x-scheme-handler/mailto;"
+        }
+      },
+      "synopsis": "Your mail. Your way."
+    },
+    "directories": {
+      "output": "release"
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0"
+      ]
+    },
+    "publish": null
+  },
+  "homepage": "https://github.com/Doser86/Nordmail",
+  "desktopName": "nordmail.desktop"
+}

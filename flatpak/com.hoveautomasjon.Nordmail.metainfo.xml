@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.hoveautomasjon.Nordmail</id>
+  <name>Nordmail</name>
+  <summary>Your mail. Your way.</summary>
+  <summary xml:lang="nb">E-post, kalender og kontakter for Linux</summary>
+  <developer id="com.hoveautomasjon">
+    <name>Høve Automasjon &amp; Design</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <url type="homepage">https://github.com/Doser86/Nordmail</url>
+  <url type="bugtracker">https://github.com/Doser86/Nordmail/issues</url>
+  <description>
+    <p>Nordmail is a modern email, calendar and contacts app for Linux, inspired by the best desktop email clients.</p>
+    <p xml:lang="nb">Nordmail er et moderne program for e-post, kalender og kontakter på Linux.</p>
+    <ul>
+      <li>Microsoft 365, Outlook.com, Gmail and any IMAP account in one unified inbox</li>
+      <li>Fast local search, rules, flags with due dates, snooze and categories</li>
+      <li>Remote images blocked by default to stop tracking</li>
+      <li>Import and export of whole accounts, mbox, eml and Outlook PST</li>
+      <li>CalDAV and CardDAV calendars and contacts</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">com.hoveautomasjon.Nordmail.desktop</launchable>
+  <branding>
+    <color type="primary" scheme_preference="light">#c7d2fe</color>
+    <color type="primary" scheme_preference="dark">#312e81</color>
+  </branding>
+  <content_rating type="oars-1.1" />
+  <categories><category>Office</category><category>Email</category><category>Network</category></categories>
+  <keywords><keyword>email</keyword><keyword>e-post</keyword><keyword>mail</keyword><keyword>calendar</keyword><keyword>outlook</keyword></keywords>
+  <releases>
+    <release version="0.4.0" date="2026-12-10"><description><p>First version with real accounts: IMAP/SMTP, Microsoft and Google sign-in, rules, import/export, CalDAV/CardDAV.</p></description></release>
+  </releases>
+</component>

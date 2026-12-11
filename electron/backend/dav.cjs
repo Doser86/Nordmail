@@ -1,0 +1,200 @@
+// Kalender og kontakter via CalDAV/CardDAV (Nextcloud, Fastmail, iCloud, webhotell m.fl.).
+const { tl } = require('../i18n.cjs');
+const crypto = require('node:crypto');
+const ICAL = require('ical.js');
+const db = require('./db.cjs');
+const { findJoin } = require('./meeting.cjs');
+const secrets = require('./secrets.cjs');
+
+async function davClient(acc, type) {
+  const { DAVClient } = require('tsdav');
+  const dav = acc.config.dav;
+  if (!dav?.url) return null;
+  const password = dav.secret ? secrets.decrypt(Buffer.from(dav.secret, 'base64')) : secrets.decrypt(acc.secret);
+  const c = new DAVClient({ serverUrl: dav.url, credentials: { username: dav.user || acc.email, password }, authMethod: 'Basic', defaultAccountType: type });
+  await c.login();
+  return c;
+}
+
+const PALETTE = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6'];
+
+function eventsFromIcs(ics, from, to) {
+  const out = [];
+  let comp;
+  try { comp = new ICAL.Component(ICAL.parse(ics)); } catch { return out; }
+  for (const ve of comp.getAllSubcomponents('vevent')) {
+    const ev = new ICAL.Event(ve);
+    if (ev.isRecurrenceException()) continue;
+    const att = ve.getAllProperties('attendee').map((p) => ({ email: String(p.getFirstValue() || '').replace(/^mailto:/i, ''), name: p.getParameter('cn') || '', status: String(p.getParameter('partstat') || 'needs-action').toLowerCase() }));
+    const org = ve.getFirstProperty('organizer');
+    const join = findJoin(ve.getFirstPropertyValue('x-microsoft-skypeteamsmeetingurl'), ve.getFirstPropertyValue('url'), ev.location, ev.description);
+    const base = { uid: ev.uid, title: ev.summary || '(uten tittel)', location: ev.location || '', description: ev.description || '', allDay: ev.startDate?.isDate,
+      attendees: att, organizer: org ? String(org.getFirstValue() || '').replace(/^mailto:/i, '') : null, join };
+    if (ev.isRecurring()) {
+      const it = ev.iterator();
+      let next, n = 0;
+      while ((next = it.next()) && n < 400) {
+        const d = next.toJSDate();
+        if (d > to) break;
+        const occ = ev.getOccurrenceDetails(next);
+        if (occ.endDate.toJSDate() >= from) out.push({ ...base, start: occ.startDate.toJSDate().getTime(), end: occ.endDate.toJSDate().getTime(), key: `${ev.uid}:${d.getTime()}` });
+        n++;
+      }
+    } else if (ev.startDate) {
+      const s = ev.startDate.toJSDate().getTime();
+      const e = (ev.endDate || ev.startDate).toJSDate().getTime();
+      out.push({ ...base, start: s, end: e > s ? e : s + 3600000, key: ev.uid });
+    }
+  }
+  return out;
+}
+
+async function syncCalendars(accountId) {
+  const acc = account(accountId);
+  const c = await davClient(acc, 'caldav');
+  if (!c) return 0;
+  const d = db.get();
+  const from = new Date(Date.now() - 90 * 86400000), to = new Date(Date.now() + 365 * 86400000);
+  const cals = await c.fetchCalendars();
+  let n = 0;
+  for (const [i, cal] of cals.entries()) {
+    if (cal.components && !cal.components.includes('VEVENT')) continue;
+    const id = `${accountId}:cal:${crypto.createHash('sha1').update(cal.url).digest('hex').slice(0, 12)}`;
+    const name = typeof cal.displayName === 'string' && cal.displayName && !cal.displayName.includes('/') ? cal.displayName : decodeURIComponent(cal.url.replace(/\/$/, '').split('/').pop() || tl('Kalender'));
+    d.prepare(`INSERT INTO calendars(id, account_id, name, color, url, ctag, provider, can_edit, can_share) VALUES(?,?,?,?,?,?,'caldav',1,0) ON CONFLICT(id) DO UPDATE SET name=excluded.name, ctag=excluded.ctag`)
+      .run(id, accountId, name, cal.calendarColor || PALETTE[i % PALETTE.length], cal.url, cal.ctag || null);
+    const objs = await c.fetchCalendarObjects({ calendar: cal, timeRange: { start: from.toISOString(), end: to.toISOString() } });
+    db.tx(() => {
+      d.prepare('DELETE FROM events WHERE calendar_id = ?').run(id);
+      for (const o of objs) {
+        for (const e of eventsFromIcs(o.data, from, to)) {
+          d.prepare('INSERT OR REPLACE INTO events(id, calendar_id, account_id, title, start, end, all_day, location, description, remote_href, etag, ics, attendees, organizer, join_url, meeting_provider, ical_uid) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+            .run(`${id}:${e.key}`, id, accountId, e.title, e.start, e.end, e.allDay ? 1 : 0, e.location, e.description, o.url, o.etag || null, o.data, JSON.stringify(e.attendees || []), e.organizer, e.join?.url || null, e.join?.provider || null, e.uid);
+          n++;
+        }
+      }
+    });
+  }
+  return n;
+}
+
+function vcardValue(card, name) {
+  const p = card.getFirstProperty(name);
+  if (!p) return '';
+  const v = p.getFirstValue();
+  return Array.isArray(v) ? v.filter(Boolean).join(' ') : String(v ?? '');
+}
+
+async function syncContacts(accountId) {
+  const acc = account(accountId);
+  const c = await davClient(acc, 'carddav');
+  if (!c) return 0;
+  const d = db.get();
+  const books = await c.fetchAddressBooks();
+  let n = 0;
+  d.prepare('DELETE FROM contacts WHERE account_id = ? AND remote_href IS NOT NULL').run(accountId);
+  for (const book of books) {
+    const cards = await c.fetchVCards({ addressBook: book });
+    db.tx(() => {
+      for (const v of cards) {
+        let card;
+        try { card = new ICAL.Component(ICAL.parse(v.data)); } catch { continue; }
+        const name = vcardValue(card, 'fn') || vcardValue(card, 'n') || vcardValue(card, 'email');
+        if (!name) continue;
+        d.prepare('INSERT OR REPLACE INTO contacts(id, account_id, name, email, phone, company, title, remote_href, etag, vcard) VALUES(?,?,?,?,?,?,?,?,?,?)')
+          .run(`${accountId}:card:${crypto.createHash('sha1').update(v.url).digest('hex').slice(0, 12)}`, accountId, name,
+            vcardValue(card, 'email').replace(/^mailto:/i, ''), vcardValue(card, 'tel').replace(/^tel:/i, ''), vcardValue(card, 'org'), vcardValue(card, 'title'), v.url, v.etag || null, v.data);
+        n++;
+      }
+    });
+  }
+  return n;
+}
+
+const icsDate = (t) => new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const esc = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
+
+const icsDay = (t) => { const d = new Date(t); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
+
+/** Lager iCalendar-tekst for en avtale. method = 'REQUEST' gir en invitasjon som e-postprogram forstår. */
+function buildIcs(e, uid, organizer, method) {
+  const att = (e.attendees || []).map((a) => `ATTENDEE;CN=${esc(a.name || a.email)};ROLE=REQ-PARTICIPANT;PARTSTAT=${(a.partstat || 'NEEDS-ACTION').toUpperCase()};RSVP=TRUE${method ? '' : ';SCHEDULE-AGENT=CLIENT'}:mailto:${a.email}`);
+  const joinUrl = e.meeting?.url || null;
+  const desc = [e.description, joinUrl ? `${tl('Bli med i videomøtet')}: ${joinUrl}` : null].filter(Boolean).join('\n\n');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nordmail//NO', method ? `METHOD:${method}` : null, 'BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${icsDate(Date.now())}`,
+    e.allDay ? `DTSTART;VALUE=DATE:${icsDay(e.start)}` : `DTSTART:${icsDate(e.start)}`,
+    e.allDay ? `DTEND;VALUE=DATE:${icsDay(e.end)}` : `DTEND:${icsDate(e.end)}`,
+    `SUMMARY:${esc(e.title)}`, (e.location || joinUrl) ? `LOCATION:${esc(e.location || joinUrl)}` : null, desc ? `DESCRIPTION:${esc(desc)}` : null,
+    joinUrl ? `URL:${joinUrl}` : null, e.sequence ? `SEQUENCE:${e.sequence}` : null,
+    att.length && organizer ? `ORGANIZER;CN=${esc(organizer.name || organizer.email)}${method ? '' : ';SCHEDULE-AGENT=CLIENT'}:mailto:${organizer.email}` : null, ...att,
+    method ? 'SEQUENCE:0' : null, 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
+}
+
+async function createEvent(calendarId, e) {
+  const d = db.get();
+  const cal = d.prepare('SELECT * FROM calendars WHERE id = ?').get(calendarId);
+  if (!cal) throw new Error(tl('Kalenderen finnes ikke'));
+  const acc = account(cal.account_id);
+  const c = await davClient(acc, 'caldav');
+  const uid = e.uid || `${crypto.randomUUID()}@nordmail`;
+  const organizer = e.organizer || { email: acc.email, name: acc.config.displayName || acc.name };
+  // SCHEDULE-AGENT=CLIENT: Nordmail sender invitasjonen selv, så serveren ikke sender en ekstra
+  await c.createCalendarObject({ calendar: { url: cal.url }, filename: `${uid}.ics`, iCalString: buildIcs(e, uid, organizer, null) });
+  if ((e.attendees || []).length && !e.noInvite) {
+    const mail = require('./mail.cjs');
+    const when = e.allDay ? new Date(e.start).toLocaleDateString() : new Date(e.start).toLocaleString();
+    await mail.send(cal.account_id, {
+      to: e.attendees.map((a) => a.email).join(', '),
+      subject: tl('Invitasjon: {0}', e.title),
+      html: `<p>${tl('Du er invitert til «{0}».', e.title)}</p><p><b>${tl('Når')}:</b> ${when}${e.location ? `<br><b>${tl('Sted')}:</b> ${e.location}` : ''}</p>`
+        + (e.meeting?.url ? `<p><a href="${e.meeting.url}" style="display:inline-block;background:#6366f1;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600">${tl('Bli med i videomøtet')}</a><br><small>${e.meeting.url}</small></p>` : '')
+        + (e.description ? `<p>${e.description}</p>` : ''),
+      icalEvent: { method: 'REQUEST', filename: 'invitasjon.ics', content: buildIcs(e, uid, organizer, 'REQUEST') },
+    });
+  }
+  await syncCalendars(cal.account_id);
+  return uid;
+}
+
+async function deleteEvent(eventId) {
+  const d = db.get();
+  const ev = d.prepare('SELECT * FROM events WHERE id = ?').get(eventId);
+  if (!ev) return;
+  const c = await davClient(account(ev.account_id), 'caldav');
+  await c.deleteCalendarObject({ calendarObject: { url: ev.remote_href, etag: ev.etag || undefined } });
+  d.prepare('DELETE FROM events WHERE remote_href = ?').run(ev.remote_href);
+}
+
+async function createContact(accountId, ct) {
+  const acc = account(accountId);
+  const c = await davClient(acc, 'carddav');
+  if (!c) throw new Error(tl('Kontoen har ikke kontaktsynk'));
+  const books = await c.fetchAddressBooks();
+  if (!books.length) throw new Error(tl('Fant ingen adressebok'));
+  const uid = crypto.randomUUID();
+  const v = ['BEGIN:VCARD', 'VERSION:3.0', `UID:${uid}`, `FN:${esc(ct.name)}`, `N:${esc(ct.name)};;;;`, ct.email ? `EMAIL;TYPE=INTERNET:${ct.email}` : null,
+    ct.phone ? `TEL:${ct.phone}` : null, ct.company ? `ORG:${esc(ct.company)}` : null, ct.title ? `TITLE:${esc(ct.title)}` : null, 'END:VCARD'].filter(Boolean).join('\r\n');
+  await c.createVCard({ addressBook: books[0], filename: `${uid}.vcf`, vCardString: v });
+  await syncContacts(accountId);
+}
+
+function account(id) {
+  const a = db.get().prepare('SELECT * FROM accounts WHERE id = ?').get(id);
+  if (!a) throw new Error(tl('Kontoen finnes ikke'));
+  return { ...a, config: JSON.parse(a.config) };
+}
+
+async function testDav(url, user, password) {
+  const { DAVClient } = require('tsdav');
+  const res = {};
+  for (const type of ['caldav', 'carddav']) {
+    try {
+      const c = new DAVClient({ serverUrl: url, credentials: { username: user, password }, authMethod: 'Basic', defaultAccountType: type });
+      await c.login();
+      res[type] = type === 'caldav' ? (await c.fetchCalendars()).length : (await c.fetchAddressBooks()).length;
+    } catch (e) { res[type] = String(e.message || e).slice(0, 200); }
+  }
+  return res;
+}
+
+module.exports = { syncCalendars, syncContacts, createEvent, deleteEvent, createContact, testDav, eventsFromIcs, buildIcs };
