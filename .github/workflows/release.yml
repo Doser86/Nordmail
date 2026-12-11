@@ -1,4 +1,4 @@
-# Bygger .deb og AppImage og legger dem på en GitHub-release når en versjonstagg (v*) pushes.
+# Bygger installasjonsfiler for Linux, Windows og Mac og legger dem på en GitHub-release når en versjonstagg (v*) pushes.
 name: Release
 
 on:
@@ -10,8 +10,23 @@ permissions:
   contents: write
 
 jobs:
-  linux:
-    runs-on: ubuntu-22.04
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            args: --linux deb AppImage
+            files: |
+              release/*.deb
+              release/*.AppImage
+          - os: windows-latest
+            args: --win nsis
+            files: release/*.exe
+          - os: macos-latest
+            args: --mac dmg
+            files: release/*.dmg
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,11 +35,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npx electron-builder --linux deb AppImage --publish never
+      - run: npx electron-builder ${{ matrix.args }} --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         with:
-          files: |
-            release/*.deb
-            release/*.AppImage
+          files: ${{ matrix.files }}
           generate_release_notes: true

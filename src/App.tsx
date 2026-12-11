@@ -962,16 +962,16 @@ export default function App() {
       const t = e.target as HTMLElement;
       const typing = t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable;
       const k = e.key.toLowerCase();
-      if (e.ctrlKey && k === 'e') { e.preventDefault(); searchRef.current?.focus(); return; }
-      if (e.ctrlKey && e.key === ',') { e.preventDefault(); setView('settings'); return; }
-      if (e.ctrlKey && k === 'n') { e.preventDefault(); openCompose('new'); return; }
+      if ((e.ctrlKey || e.metaKey) && k === 'e') { e.preventDefault(); searchRef.current?.focus(); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key === ',') { e.preventDefault(); setView('settings'); return; }
+      if ((e.ctrlKey || e.metaKey) && k === 'n') { e.preventDefault(); openCompose('new'); return; }
       if (e.key === 'F5') { e.preventDefault(); srv?.mail.sync().catch(err); return; }
       if (typing) { if (e.key === 'Escape') t.blur(); return; }
       if (e.key === '/') { e.preventDefault(); searchRef.current?.focus(); return; }
       if (e.key === '?') { setHelp((h) => !h); return; }
       if (e.key === 'Escape') { if (help) setHelp(false); else if (selectedIds.size > 1) { setSelectedIds(new Set(primaryId ? [primaryId] : [])); } else if (search) setSearch(''); return; }
       if (view !== 'mail') return;
-      if (e.ctrlKey && k === 'a') { e.preventDefault(); selectAll(); return; }
+      if ((e.ctrlKey || e.metaKey) && k === 'a') { e.preventDefault(); selectAll(); return; }
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'j' || e.key === 'k') {
         e.preventDefault();
         const i = visible.findIndex((m) => m.id === primaryId);
@@ -985,17 +985,17 @@ export default function App() {
       const ids = targetIds();
       if (!ids.length) return;
       const one = ids.length === 1 ? messages.find((m) => m.id === ids[0]) ?? null : null;
-      if (e.ctrlKey && e.shiftKey && k === 'r') { e.preventDefault(); if (one) openCompose('replyAll', one); }
-      else if (e.ctrlKey && e.shiftKey && k === 'v') {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && k === 'r') { e.preventDefault(); if (one) openCompose('replyAll', one); }
+      else if ((e.ctrlKey || e.metaKey) && e.shiftKey && k === 'v') {
         e.preventDefault();
         const el = document.querySelector('.reader .msg-bar, .reader .bulk') as HTMLElement | null;
         const r = el?.getBoundingClientRect();
         setMenu({ x: r ? r.left + r.width / 2 - 100 : 400, y: r ? r.top + 50 : 200, items: moveItems(ids) });
       }
-      else if (e.ctrlKey && k === 'r') { e.preventDefault(); if (one) openCompose('reply', one); }
-      else if (e.ctrlKey && k === 'f') { e.preventDefault(); if (one) openCompose('forward', one); }
-      else if (e.ctrlKey && k === 'q') { e.preventDefault(); setRead(ids, true); }
-      else if (e.ctrlKey && k === 'u') { e.preventDefault(); setRead(ids, false); }
+      else if ((e.ctrlKey || e.metaKey) && k === 'r') { e.preventDefault(); if (one) openCompose('reply', one); }
+      else if ((e.ctrlKey || e.metaKey) && k === 'f') { e.preventDefault(); if (one) openCompose('forward', one); }
+      else if ((e.ctrlKey || e.metaKey) && k === 'q') { e.preventDefault(); setRead(ids, true); }
+      else if ((e.ctrlKey || e.metaKey) && k === 'u') { e.preventDefault(); setRead(ids, false); }
       else if (e.key === 'Delete') del(ids);
       else if (e.key === 'Backspace' || k === 'e') archive(ids);
       else if (e.key === 'Insert') toggleFlag(ids);

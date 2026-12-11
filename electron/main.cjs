@@ -440,7 +440,10 @@ app.whenReady().then(() => {
     if (!file.startsWith(DIST)) return new Response(tl('Ikke tillatt'), { status: 403 });
     return net.fetch(pathToFileURL(file).toString());
   });
-  Menu.setApplicationMenu(null);
+  // Mac trenger en programmeny for at ⌘C/⌘V/⌘Q skal virke; Windows og Linux klarer seg uten
+  Menu.setApplicationMenu(process.platform === 'darwin'
+    ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }])
+    : null);
   try { loadBackend(); registerIpc(); } catch (e) { console.error(tl('Kunne ikke starte motoren:'), e); }
   createWindow();
   setupTray();

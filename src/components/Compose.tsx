@@ -181,10 +181,10 @@ export function Compose({ mode, source, prefillTo, draft, accounts, defaultAccou
         onKeyDown={(e) => {
           if (dialog) return;
           if (e.key === 'Escape') { e.stopPropagation(); discard(); }
-          else if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); send(); }
-          else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'c') { e.preventDefault(); openCc(); }
-          else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'b') { e.preventDefault(); openBcc(); }
-          else if (e.ctrlKey && e.key.toLowerCase() === 'k') { e.preventDefault(); addLink(); }
+          else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); send(); }
+          else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'c') { e.preventDefault(); openCc(); }
+          else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'b') { e.preventDefault(); openBcc(); }
+          else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); addLink(); }
         }}
         onDragEnter={(e) => { if (e.dataTransfer.types.includes('Files')) { dragDepth.current++; setDragging(true); } }}
         onDragLeave={() => { dragDepth.current = Math.max(0, dragDepth.current - 1); if (!dragDepth.current) setDragging(false); }}

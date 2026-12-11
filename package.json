@@ -93,7 +93,54 @@
         "libsecret-1-0"
       ]
     },
-    "publish": null
+    "publish": null,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icons/512x512.png",
+      "artifactName": "Nordmail-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Nordmail"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "build/icons/1024x1024.png",
+      "category": "public.app-category.productivity",
+      "identity": null,
+      "artifactName": "Nordmail-${version}-mac.${ext}",
+      "extendInfo": {
+        "CFBundleURLTypes": [
+          {
+            "CFBundleURLName": "E-post",
+            "CFBundleURLSchemes": [
+              "mailto"
+            ]
+          }
+        ]
+      }
+    },
+    "dmg": {
+      "title": "Nordmail"
+    }
   },
   "homepage": "https://github.com/Doser86/Nordmail",
   "desktopName": "nordmail.desktop"
