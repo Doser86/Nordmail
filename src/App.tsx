@@ -16,6 +16,7 @@ import { ReadingPane } from './components/ReadingPane';
 import { Compose, type ComposeMode } from './components/Compose';
 import { CalendarView } from './components/CalendarView';
 import { ContactsView } from './components/ContactsView';
+import { UpdateBanner, type UpdateInfo } from './components/UpdateBanner';
 import { SettingsView, type ThemePref } from './components/SettingsView';
 import { ContextMenu, type MenuItem, type MenuState } from './components/ContextMenu';
 import { Dialog, type DialogState } from './components/Dialog';
@@ -73,6 +74,8 @@ export default function App() {
   const [folders, setFolders] = useState<Folder[]>(nm ? [] : data.folders.map(localFolderName));
   const [contacts, setContacts] = useState<Contact[]>(nm ? [] : data.contacts);
   const [groups, setGroups] = useState<ContactGroup[]>([]);
+  const [update, setUpdate] = useState<UpdateInfo | null>(null);
+  const [updProgress, setUpdProgress] = useState<number | null>(null);
   const [signatures, setSignaturesState] = useState<Signature[]>(data.signatures);
   const [sigDefaults, setSigDefaultsState] = useState<Record<string, string>>(nm ? {} : { jobb: 'jobb', firma: 'firma', hotmail: 'kort', gmail: 'kort' });
   const sigSaveTimer = useRef<number | null>(null);
@@ -170,6 +173,8 @@ export default function App() {
         loadCalendar().catch(() => {});
         if (e.status === 'error' && e.error && e.accountId) setToast({ text: tl('Kalenderen for {0} kunne ikke hentes: {1}', accounts.find((a) => a.id === e.accountId)?.email ?? '', String(e.error)), ms: 8000 });
       } else if (e.type === 'contacts') { srv.contacts.list().then(setContacts); srv.groups.list().then(setGroups); }
+      else if (e.type === 'update') setUpdate(e as unknown as UpdateInfo);
+      else if (e.type === 'update-progress') setUpdProgress(Number((e as unknown as { p: number }).p));
       else if (e.type === 'progress') { const p = e as unknown as { label: string; done: number; total?: number }; setProgress(p.total && p.done >= p.total ? null : p); }
       else if (e.type === 'compose') {
         const c = e as unknown as { to?: string; cc?: string; subject?: string; body?: string };
@@ -920,6 +925,24 @@ export default function App() {
     { label: tl("Slett kontakt"), icon: Trash2, danger: true, onClick: () => deleteContact(c) },
   ]);
 
+  const installUpdate = async () => {
+    if (!srv) return;
+    setUpdProgress(0);
+    try {
+      const r = await srv.update.install();
+      if (r.upToDate) setToast({ text: tl("Du har siste versjon") });
+      else if (r.how === 'opened') setToast({ text: tl("Installasjonen er startet. Følg veiledningen, og start Nordmail på nytt etterpå."), ms: 15000 });
+      else if (r.how === 'appimage') setToast({ text: tl("Den nye versjonen ligger i Nedlastinger. Start den derfra."), ms: 15000 });
+      else if (r.file) setToast({ text: tl("Filen er lastet ned til Nedlastinger. Dobbeltklikk den for å installere."), ms: 15000 });
+      setUpdate(null);
+    } catch (e) { err(e); }
+    setUpdProgress(null);
+  };
+  const checkUpdate = async () => {
+    if (!srv) return;
+    try { const u = await srv.update.check(true); if (u) setUpdate(u); else setToast({ text: tl("Du har siste versjon") }); } catch (e) { err(e); }
+  };
+
   const deleteContact = (c: Contact) => setDialog({
     title: tl("Slette {0}?", c.name),
     message: c.provider === 'graph' ? tl("Kontakten slettes også fra Microsoft-kontoen.") : c.provider === 'carddav' ? tl("Kontakten slettes også fra kontaktserveren.") : undefined,
@@ -1194,7 +1217,7 @@ export default function App() {
           {view === 'settings' && (
             <SettingsView live={!!srv} accounts={accounts} folders={folders} categories={categories} signatures={signatures} onSignatures={setSignatures} sigDefaults={sigDefaults} onSigDefaults={setSigDefaults}
               themePref={themePref} onThemePref={setThemePref} theme={theme} bg={bg} onBg={setBg} shortcuts={SHORTCUTS} version={__APP_VERSION__} syncing={syncing}
-              onAddAccount={() => setWizard(true)} onAccountsChanged={() => loadAll()} onUpdateAccount={updateAccount} toast={(text) => setToast({ text, ms: 8000 })} />
+              onAddAccount={() => setWizard(true)} onAccountsChanged={() => loadAll()} onUpdateAccount={updateAccount} onCheckUpdate={checkUpdate} toast={(text) => setToast({ text, ms: 8000 })} />
           )}
           {view === 'contacts' && (
             <ContactsView contacts={contacts} groups={groups} accounts={accounts} people={people} search={search}
@@ -1238,6 +1261,10 @@ export default function App() {
 
       {progress && (
         <div className="progress-pill"><Loader2 size={15} className="spin" /> {progress.label}{progress.total ? tl(" {0} av {1}", progress.done, progress.total) : progress.done ? ` ${progress.done}` : ' …'}</div>
+      )}
+      {update && (
+        <UpdateBanner info={update} progress={updProgress} onInstall={installUpdate} onLater={() => setUpdate(null)}
+          onSkip={() => { srv?.update.skip(update.version); setUpdate(null); }} />
       )}
       {toast && (
         <div className="toast" role="status">

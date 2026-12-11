@@ -1,6 +1,6 @@
 {
   "name": "nordmail",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Nordmail – a modern email, calendar and contacts app for Linux. Your mail. Your way.",
   "main": "electron/main.cjs",
   "scripts": {

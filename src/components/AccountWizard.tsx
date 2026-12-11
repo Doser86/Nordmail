@@ -33,8 +33,9 @@ export function AccountWizard({ onClose, onAdded }: Props) {
       setDisc(d);
       setImap({ ...d.imap, user: d.imap.user || email });
       setSmtp({ ...d.smtp, user: d.smtp.user || email });
-      if (d.auth === 'oauth') setOauthReady(await nm!.oauth.ready());
-      setStep(d.auth === 'oauth' ? 'oauth' : 'password');
+      const ready = d.auth === 'oauth' ? await nm!.oauth.ready() : null;
+      setOauthReady(ready);
+      setStep(d.auth === 'oauth' && !(d.provider === 'gmail' && ready && !ready.google) ? 'oauth' : 'password');
       if (d.source === 'gjetning') setAdvanced(true);
     } catch (e) { setError(String((e as Error).message)); }
     setBusy(false);
@@ -118,9 +119,6 @@ export function AccountWizard({ onClose, onAdded }: Props) {
                 {busy ? <Loader2 size={16} className="spin" /> : <KeyRound size={16} />} {tl("Logg inn hos")}{' '}{disc.provider === 'gmail' ? tl("Google") : tl("Microsoft")}
               </button>
               {busy && <p className="hint">{tl("Fullfør innloggingen i nettleseren som åpnet seg …")}</p>}
-              {disc.provider === 'gmail' && (
-                <p className="hint">{tl("Du kan også bruke et")}{' '}<b>{tl("app-passord")}</b> {tl("fra Google-kontoen din:")}{' '}<button className="link-btn" onClick={() => setStep('password')}>{tl("bruk app-passord i stedet")}</button></p>
-              )}
             </div>
           )}
 

@@ -724,5 +724,17 @@
   "Gruppe · {0} personer": "Group · {0} people",
   "Kontakten finnes ikke lenger": "The contact no longer exists",
   "Gruppen må ha et navn": "The group needs a name",
-  "1 person": "1 person"
+  "1 person": "1 person",
+  "Nordmail {0} er klar": "Nordmail {0} is available",
+  "Du har versjon {0}.": "You have version {0}.",
+  "Senere": "Later",
+  "Laster ned … {0} %": "Downloading … {0} %",
+  "Last ned og installer": "Download and install",
+  "Hopp over denne versjonen": "Skip this version",
+  "Du har siste versjon": "You have the latest version",
+  "Installasjonen er startet. Følg veiledningen, og start Nordmail på nytt etterpå.": "The installer has started. Follow it, then restart Nordmail.",
+  "Den nye versjonen ligger i Nedlastinger. Start den derfra.": "The new version is in your Downloads folder. Start it from there.",
+  "Filen er lastet ned til Nedlastinger. Dobbeltklikk den for å installere.": "The file was downloaded to Downloads. Double-click it to install.",
+  "E-post, kalender og kontakter for Linux, Windows og Mac.": "Email, calendar and contacts for Linux, Windows and Mac.",
+  "Se etter oppdateringer": "Check for updates"
 }

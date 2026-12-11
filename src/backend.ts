@@ -44,6 +44,11 @@ export interface NordmailApi {
     add: Fn<[unknown], { ok: boolean; id?: string; test?: { imap: string; smtp: string } }>; update: Fn<[string, unknown], void>; reorder: Fn<[string[]], boolean>; remove: Fn<[string], boolean>;
     oauth: Fn<[string, string, string?], { ok: boolean; id?: string }>;
   };
+  update: {
+    check: Fn<[boolean?], import('./components/UpdateBanner').UpdateInfo | null>;
+    install: Fn<[], { upToDate?: boolean; opened?: string; file?: string; how?: 'opened' | 'folder' | 'appimage' }>;
+    skip: Fn<[string], boolean>;
+  };
   oauth: { ready: Fn<[], { microsoft: boolean; google: boolean }>; get: Fn<[], { microsoft: { clientId?: string }; google: { clientId?: string; clientSecret?: string } }>; set: Fn<[string, unknown], boolean> };
   mail: {
     folders: Fn<[], Folder[]>; messages: Fn<[], RawMessage[]>; message: Fn<[string], RawMessage | null>;

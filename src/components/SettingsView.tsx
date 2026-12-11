@@ -29,6 +29,7 @@ interface Props {
   onBg: (p: BgPref) => void;
   shortcuts: [string, string][];
   version: string;
+  onCheckUpdate?: () => void;
   syncing: Set<string>;
   onAddAccount: () => void;
   onAccountsChanged: () => void;
@@ -482,7 +483,8 @@ export function SettingsView(p: Props) {
               <h1>Nordmail</h1>
               <div className="tagline">{tl("Your mail. Your way.")}</div>
               <p>{tl("Versjon")}{' '}{p.version}{p.live ? '' : tl(" · testversjon med eksempeldata")}</p>
-              <p>{tl("E-post, kalender og kontakter for Linux.")}</p>
+              <p>{tl("E-post, kalender og kontakter for Linux, Windows og Mac.")}</p>
+              {p.live && p.onCheckUpdate && <button className="s-btn" onClick={p.onCheckUpdate}>{tl("Se etter oppdateringer")}</button>}
             </div>
           )}
         </div>

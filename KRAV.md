@@ -221,6 +221,11 @@
 - ⬜ Deling av CalDAV-kalendere (ingen felles standard; gjøres hos leverandøren).
 - ⬜ Redigere eksisterende avtaler, svare på invitasjoner fra innboksen.
 
+## 0.8.1 – oppdateringsvarsel
+
+- Nordmail sjekker GitHub ved oppstart og hver 6. time, og viser et varsel med «Last ned og installer».
+- Gmail: ren «Logg inn med Google» når Google-nøkkelen er lagt inn (app-passord bare som reserve).
+
 ## 0.8.0 – kontakter og grupper
 
 - Microsoft-kontakter (Outlook/Microsoft 365) hentes automatisk via Graph, og nye, endrede og slettede kontakter skrives tilbake.

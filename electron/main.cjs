@@ -241,6 +241,14 @@ function registerIpc() {
 
   h('app.info', () => ({ version: app.getVersion(), secureStorage: secrets.isSecure(), storageBackend: secrets.backend(), userData: app.getPath('userData'), mailto: app.isDefaultProtocolClient('mailto') }));
   h('app.setDefaultMail', (on) => (on ? app.setAsDefaultProtocolClient('mailto') : app.removeAsDefaultProtocolClient('mailto')));
+  const updater = require('./updater.cjs');
+  h('update.check', async (manual) => {
+    const u = await updater.check();
+    if (u && (manual || db.setting('update.skip') !== u.version)) return u;
+    return null;
+  });
+  h('update.install', () => updater.install((p) => send('update-progress', { p })));
+  h('update.skip', (v) => { db.setting('update.skip', v); return true; });
   h('settings.get', (k) => db.setting(k));
   h('settings.set', (k, v) => { db.setting(k, v); if (k === 'language') { require('./i18n.cjs').setLang(); trayMenu(); } return true; });
 
@@ -456,6 +464,10 @@ app.whenReady().then(() => {
     const m = mailtoFromArgs(process.argv);
     if (m) send('compose', m);
     syncAll();
+    // Ny versjon? Sjekkes litt etter oppstart og deretter hver 6. time
+    const checkUpdate = () => require('./updater.cjs').check().then((u) => { if (u && backend?.db.setting('update.skip') !== u.version) send('update', u); }).catch(() => {});
+    setTimeout(checkUpdate, 8000);
+    setInterval(checkUpdate, 6 * 3600 * 1000);
   });
   setInterval(syncAll, 3 * 60 * 1000);
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
