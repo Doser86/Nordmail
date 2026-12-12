@@ -223,7 +223,7 @@
 
 ## 0.8.2 – nytt ikon
 
-- Fjellene ligger nå inni konvolutten (før stakk de opp bak den).
+- Fjellene med snøtopper ligger nå inni konvolutten (før stakk de opp bak den).
 
 ## 0.8.1 – oppdateringsvarsel
 

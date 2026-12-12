@@ -9,16 +9,17 @@
     <linearGradient id="mti" x1="0" y1="250" x2="0" y2="384" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#8B5CF6"/>
     </linearGradient>
+    <linearGradient id="sky" x1="0" y1="190" x2="0" y2="330" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C7D2FE"/></linearGradient>
     <clipPath id="envi"><rect x="104" y="150" width="304" height="232" rx="30"/></clipPath>
   </defs>
   <rect x="32" y="32" width="448" height="448" rx="104" fill="url(#bgi)"/>
   <rect x="32" y="32" width="448" height="448" rx="104" fill="url(#gli)"/>
   <rect x="33.5" y="33.5" width="445" height="445" rx="102.5" fill="none" stroke="#FFFFFF" stroke-opacity=".18" stroke-width="3"/>
-  <rect x="104" y="150" width="304" height="232" rx="30" fill="#FFFFFF"/>
+  <rect x="104" y="150" width="304" height="232" rx="30" fill="url(#sky)"/>
   <g clip-path="url(#envi)">
     <path d="M84 384 L194 290 L228 318 L302 252 L430 384 Z" fill="url(#mti)"/>
-    <path d="M302 252 L276 276 L290 271 L302 284 L314 271 L328 276 Z" fill="#FFFFFF"/>
-    <path d="M194 290 L177 305 L187 302 L196 311 L204 302 L212 305 Z" fill="#FFFFFF"/>
+    <path d="M302 252 L264 287 L279 281 L290 294 L302 280 L314 294 L325 281 L340 287 Z" fill="#FFFFFF"/>
+    <path d="M194 290 L168 312 L180 307 L188 317 L197 307 L205 316 L212 309 L220 312 Z" fill="#FFFFFF"/>
   </g>
   <path d="M128 172 L256 246 L384 172" fill="none" stroke="#6366F1" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
