@@ -13,7 +13,6 @@
 </p>
 <p align="center"><sub>Versjon 0.8.2 · <a href="https://github.com/Doser86/Nordmail/releases">Alle versjoner</a> · <a href="#install">Installering</a> · <a href="#norsk">Norsk</a></sub></p>
 
-![Nordmail](docs/screenshots/mail.png)
 
 ## Features
 
@@ -39,8 +38,6 @@
 - Dark and light theme, backgrounds (snowy mountain peaks by default, or your own image)
 - Desktop notifications, tray icon, default mail app (`mailto:`)
 
-![Calendar](docs/screenshots/calendar.png)
-![Invitation](docs/screenshots/invitation.png)
 
 ## Privacy and security
 
