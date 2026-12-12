@@ -3,15 +3,15 @@
 </p>
 
 <h1 align="center">Nordmail</h1>
-<p align="center"><b>Your mail. Your way.</b><br>A modern email, calendar and contacts app for Linux.</p>
+<p align="center"><b>Your mail. Your way.</b><br>A modern email, calendar and contacts app for Linux, Windows and Mac.</p>
 
 <p align="center">
-  <a href="https://github.com/Doser86/Nordmail/releases/download/v0.7.0/Nordmail-Setup-0.7.0.exe"><img src="https://img.shields.io/badge/Windows-Last%20ned%20.exe-6366f1?style=for-the-badge&logo=windows&logoColor=white" alt="Last ned for Windows"></a>
-  <a href="https://github.com/Doser86/Nordmail/releases/download/v0.7.0/Nordmail-0.7.0-mac.dmg"><img src="https://img.shields.io/badge/Mac-Last%20ned%20.dmg-8b5cf6?style=for-the-badge&logo=apple&logoColor=white" alt="Last ned for Mac"></a>
-  <a href="https://github.com/Doser86/Nordmail/releases/download/v0.7.0/nordmail_0.7.0_amd64.deb"><img src="https://img.shields.io/badge/Linux-Last%20ned%20.deb-6366f1?style=for-the-badge&logo=linux&logoColor=white" alt="Last ned for Linux (.deb)"></a>
-  <a href="https://github.com/Doser86/Nordmail/releases/download/v0.7.0/Nordmail-0.7.0.AppImage"><img src="https://img.shields.io/badge/Linux-AppImage-8b5cf6?style=for-the-badge&logo=linux&logoColor=white" alt="Last ned AppImage"></a>
+  <a href="https://github.com/Doser86/Nordmail/releases/download/v0.8.2/Nordmail-Setup-0.8.2.exe"><img src="https://img.shields.io/badge/Windows-Last%20ned%20.exe-6366f1?style=for-the-badge&logo=windows&logoColor=white" alt="Last ned for Windows"></a>
+  <a href="https://github.com/Doser86/Nordmail/releases/download/v0.8.2/Nordmail-0.8.2-mac.dmg"><img src="https://img.shields.io/badge/Mac-Last%20ned%20.dmg-8b5cf6?style=for-the-badge&logo=apple&logoColor=white" alt="Last ned for Mac"></a>
+  <a href="https://github.com/Doser86/Nordmail/releases/download/v0.8.2/nordmail_0.8.2_amd64.deb"><img src="https://img.shields.io/badge/Linux-Last%20ned%20.deb-6366f1?style=for-the-badge&logo=linux&logoColor=white" alt="Last ned for Linux (.deb)"></a>
+  <a href="https://github.com/Doser86/Nordmail/releases/download/v0.8.2/Nordmail-0.8.2.AppImage"><img src="https://img.shields.io/badge/Linux-AppImage-8b5cf6?style=for-the-badge&logo=linux&logoColor=white" alt="Last ned AppImage"></a>
 </p>
-<p align="center"><sub>Versjon 0.7.0 · <a href="https://github.com/Doser86/Nordmail/releases">Alle versjoner</a> · <a href="#install">Installering</a> · <a href="#norsk">Norsk</a></sub></p>
+<p align="center"><sub>Versjon 0.8.2 · <a href="https://github.com/Doser86/Nordmail/releases">Alle versjoner</a> · <a href="#install">Installering</a> · <a href="#norsk">Norsk</a></sub></p>
 
 ![Nordmail](docs/screenshots/mail.png)
 
@@ -90,8 +90,8 @@ npm run app:dev    # terminal 2
 Push a version tag and GitHub Actions builds the `.deb` and `.AppImage` and attaches them to a release:
 
 ```bash
-git tag v0.7.0
-git push origin v0.7.0
+git tag v0.8.2
+git push origin v0.8.2
 ```
 
 ### Translations
