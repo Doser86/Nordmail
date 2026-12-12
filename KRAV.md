@@ -221,6 +221,10 @@
 - ⬜ Deling av CalDAV-kalendere (ingen felles standard; gjøres hos leverandøren).
 - ⬜ Redigere eksisterende avtaler, svare på invitasjoner fra innboksen.
 
+## 0.8.2 – nytt ikon
+
+- Fjellene ligger nå inni konvolutten (før stakk de opp bak den).
+
 ## 0.8.1 – oppdateringsvarsel
 
 - Nordmail sjekker GitHub ved oppstart og hver 6. time, og viser et varsel med «Last ned og installer».
