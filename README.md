@@ -19,6 +19,7 @@
 
 **Mail**
 - Microsoft 365, Outlook.com / Hotmail (sign in through the browser), Gmail (app password) and any IMAP/SMTP account
+  - Work/school Microsoft 365: your IT may need to approve the app once — see [Microsoft 365 for administrators](docs/MICROSOFT-365-ADMIN.md)
 - Finds server settings automatically (known providers, MX/SRV records, autoconfig)
 - Three-pane layout, unified inbox, account groups with a shared inbox, drag to reorder accounts
 - Fast full-text search with operators (`from:`, `to:`, `subject:`, `has:attachment`, `is:unread`, `is:flagged`)
@@ -120,6 +121,7 @@ The app is written in Norwegian (source language). Other languages are a single 
 **Nordmail** er et moderne e-post-, kalender- og kontaktprogram for Linux.
 
 - Microsoft 365, Outlook.com/Hotmail, Gmail og alle IMAP-kontoer, med automatisk oppsett
+  - Jobb-Microsoft 365: IT må kanskje godkjenne appen én gang — se [Microsoft 365 for administratorer](docs/MICROSOFT-365-ADMIN.md)
 - Felles innboks, kontogrupper, regler, flagg med frist, utsettelse, signaturer med logo, rask søk
 - Kalender med dag, uke og måned, Microsoft-kalendere og CalDAV, invitasjoner og deling
 - Teams- og Jitsi-møter, «Bli med»-knapp, svar på invitasjoner rett fra innboksen
