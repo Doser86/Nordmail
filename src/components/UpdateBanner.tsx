@@ -18,7 +18,7 @@ export function UpdateBanner({ info, progress, onInstall, onLater, onSkip }: Pro
     <div className="update-banner" role="status">
       <div className="ub-head">
         <Download size={18} />
-        <b>{tl("Nordmail {0} er klar", info.version)}</b>
+        <b>{tl("ViddeMail {0} er klar", info.version)}</b>
         {!busy && <button className="icon-btn small" title={tl("Senere")} onClick={onLater}><X size={15} /></button>}
       </div>
       <div className="ub-sub">{tl("Du har versjon {0}.", info.current)}</div>

@@ -26,7 +26,7 @@ function list() {
   return db.get().prepare("SELECT id, account_id AS accountId, name, email, phone, company, title, notes, provider FROM contacts ORDER BY name COLLATE NOCASE").all();
 }
 
-/** Ny kontakt lagres der kontoen har kontakter; ellers bare i Nordmail. */
+/** Ny kontakt lagres der kontoen har kontakter; ellers bare i ViddeMail. */
 async function create(accountId, c) {
   const acc = accountId ? account(accountId) : null;
   if (isGraph(acc)) { await graph.createContact(accountId, c); return true; }
@@ -55,7 +55,7 @@ async function remove(id) {
   return true;
 }
 
-// ---------- grupper (lagres i Nordmail; medlemmer er e-postadresser, så de virker med alle kontoer) ----------
+// ---------- grupper (lagres i ViddeMail; medlemmer er e-postadresser, så de virker med alle kontoer) ----------
 function groups() {
   const d = db.get();
   return d.prepare('SELECT id, name, color FROM contact_groups ORDER BY name COLLATE NOCASE').all()

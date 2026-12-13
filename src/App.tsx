@@ -325,7 +325,7 @@ export default function App() {
   useEffect(() => {
     const inboxIds = new Set(folders.filter((f) => f.role === 'inbox').map((f) => f.id));
     const n = messages.filter((m) => inboxIds.has(m.folderId) && m.unread && !isSnoozed(m)).length;
-    document.title = n > 0 ? tl("Nordmail ({0})", n) : 'Nordmail';
+    document.title = n > 0 ? tl("ViddeMail ({0})", n) : 'ViddeMail';
     nm?.setUnread(n);
   }, [messages, folders]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -577,7 +577,7 @@ export default function App() {
     if (dir < 0) moveGroup(g, gs[j]); else moveGroup(g, gs[j + 1] ?? null);
   };
   const renameAccount = (a: AnyAccount) => setDialog({
-    title: tl("Gi kontoen nytt navn"), message: tl("Navnet vises bare i Nordmail. Navnet mottakerne ser, endrer du under Innstillinger → Kontoer."),
+    title: tl("Gi kontoen nytt navn"), message: tl("Navnet vises bare i ViddeMail. Navnet mottakerne ser, endrer du under Innstillinger → Kontoer."),
     input: a.name, confirmLabel: tl("Lagre"), onConfirm: (name) => updateAccount(a.id, { name }),
   });
   const newGroupFor = (ids: string[]) => setDialog({
@@ -931,7 +931,7 @@ export default function App() {
     try {
       const r = await srv.update.install();
       if (r.upToDate) setToast({ text: tl("Du har siste versjon") });
-      else if (r.how === 'opened') setToast({ text: tl("Installasjonen er startet. Følg veiledningen, og start Nordmail på nytt etterpå."), ms: 15000 });
+      else if (r.how === 'opened') setToast({ text: tl("Installasjonen er startet. Følg veiledningen, og start ViddeMail på nytt etterpå."), ms: 15000 });
       else if (r.how === 'appimage') setToast({ text: tl("Den nye versjonen ligger i Nedlastinger. Start den derfra."), ms: 15000 });
       else if (r.file) setToast({ text: tl("Filen er lastet ned til Nedlastinger. Dobbeltklikk den for å installere."), ms: 15000 });
       setUpdate(null);
@@ -1008,7 +1008,7 @@ export default function App() {
   };
   const connectCalendar = (accountId: string) => {
     const a = accounts.find((x) => x.id === accountId); if (!a || !srv) return;
-    setToast({ text: tl('Logg inn i nettleseren for å gi Nordmail tilgang til kalenderen …'), ms: 8000 });
+    setToast({ text: tl('Logg inn i nettleseren for å gi ViddeMail tilgang til kalenderen …'), ms: 8000 });
     srv.accounts.oauth('microsoft', a.email, a.id).then(() => setToast({ text: tl('Kalenderen er koblet til. Henter avtaler …') })).catch(err);
   };
 
@@ -1104,7 +1104,7 @@ export default function App() {
 
       <div className="main">
         <header className="topbar">
-          <div className="brand"><img src={logo} alt="" width={26} height={26} /> Nordmail</div>
+          <div className="brand"><img src={logo} alt="" width={26} height={26} /> ViddeMail</div>
           <label className="search">
             <Search size={16} color="var(--text-3)" />
             <input ref={searchRef} value={search} onChange={(e) => { setSearch(e.target.value); if (view !== 'contacts') { setView('mail'); clearSel(); } }}
@@ -1131,8 +1131,8 @@ export default function App() {
               <div className="empty">
                 <div className="welcome">
                   <img src={logo} alt="" width={88} height={88} />
-                  <h1>{tl("Velkommen til Nordmail")}</h1>
-                  <p>{tl("Your mail. Your way. Legg til e-postkontoen din for å komme i gang. Nordmail finner innstillingene selv.")}</p>
+                  <h1>{tl("Velkommen til ViddeMail")}</h1>
+                  <p>{tl("Your mail. Your way. Legg til e-postkontoen din for å komme i gang. ViddeMail finner innstillingene selv.")}</p>
                   <button className="s-btn primary big" onClick={() => setWizard(true)}><Plus size={17} /> {tl("Legg til konto")}</button>
                   <button className="link-btn" onClick={() => { setLive(false); setAccounts(data.accounts); setFolders(data.folders.map(localFolderName)); setMessages(data.messages); setContacts(data.contacts); setEvents(data.events); }}>{tl("Utforsk med testdata først")}</button>
                 </div>

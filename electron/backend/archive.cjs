@@ -1,4 +1,4 @@
-// Import og eksport: .eml, mbox, hele kontoer (Nordmail-arkiv), Outlook .pst og .msg.
+// Import og eksport: .eml, mbox, hele kontoer (ViddeMail-arkiv), Outlook .pst og .msg.
 const { tl } = require('../i18n.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -94,7 +94,7 @@ async function exportAccount(accountId, file, { passphrase } = {}, progress = ()
   };
   addText('manifest.json', JSON.stringify(manifest, null, 2));
   addText(tl('LES MEG.txt'), [
-    tl('Nordmail-arkiv for {0}', acc.email),
+    tl('ViddeMail-arkiv for {0}', acc.email),
     tl('Laget {0}', new Date().toLocaleString(require('../i18n.cjs').current() === 'nb' ? 'nb-NO' : 'en-GB')),
     '',
     tl('Mappene ligger som mbox-filer i mappen «mapper» og kan også åpnes i Thunderbird og andre e-postprogram.'),
@@ -208,11 +208,11 @@ async function importPst(file, accountId, progress = () => {}) {
   return { imported, failed };
 }
 
-/** Les et Nordmail-arkiv. Mappene opprettes på målkontoen og meldingene legges inn. */
+/** Les et ViddeMail-arkiv. Mappene opprettes på målkontoen og meldingene legges inn. */
 async function importAccount(file, accountId, progress = () => {}) {
   const files = fflate.unzipSync(new Uint8Array(fs.readFileSync(file)));
   const manifest = JSON.parse(new TextDecoder().decode(files['manifest.json']));
-  if (manifest.format !== 'nordmail-arkiv') throw new Error(tl('Filen er ikke et Nordmail-arkiv'));
+  if (manifest.format !== 'nordmail-arkiv') throw new Error(tl('Filen er ikke et ViddeMail-arkiv'));
   const d = db.get();
   await mail.syncAccount(accountId).catch(() => {});
   let imported = 0, failed = 0;

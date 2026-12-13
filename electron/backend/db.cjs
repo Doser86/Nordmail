@@ -1,5 +1,5 @@
 // Lokal database (SQLite innebygd i Electron/Node). All e-post lagres lokalt,
-// slik at Nordmail er raskt og virker uten nett. Fulltekstsøk via FTS5.
+// slik at ViddeMail er raskt og virker uten nett. Fulltekstsøk via FTS5.
 const { DatabaseSync } = require('node:sqlite');
 const path = require('node:path');
 const fs = require('node:fs');

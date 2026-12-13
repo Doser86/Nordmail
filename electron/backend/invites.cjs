@@ -15,7 +15,7 @@ function account(id) {
 
 /** iCalendar-svar (METHOD:REPLY) som arrangørens e-postprogram oppdaterer avtalen sin med. */
 function replyIcs(inv, me, response) {
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nordmail//NO', 'METHOD:REPLY', 'BEGIN:VEVENT', `UID:${inv.uid}`, `DTSTAMP:${icsDate(Date.now())}`,
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ViddeMail//NO', 'METHOD:REPLY', 'BEGIN:VEVENT', `UID:${inv.uid}`, `DTSTAMP:${icsDate(Date.now())}`,
     `SEQUENCE:${inv.sequence || 0}`,
     inv.allDay ? `DTSTART;VALUE=DATE:${icsDay(inv.start)}` : `DTSTART:${icsDate(inv.start)}`,
     inv.end ? (inv.allDay ? `DTEND;VALUE=DATE:${icsDay(inv.end)}` : `DTEND:${icsDate(inv.end)}`) : null,

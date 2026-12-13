@@ -1,6 +1,6 @@
-# Nordmail – krav og plan
+# ViddeMail – krav og plan
 
-*Your mail. Your way.* Denne listen er fasit for hva Nordmail skal kunne. Hvert punkt har en status:
+*Your mail. Your way.* Denne listen er fasit for hva ViddeMail skal kunne. Hvert punkt har en status:
 
 - ✅ **Ferdig**: fungerer i appen
 - 🎨 **Kun grensesnitt**: synlig i appen, men med testdata eller uten funksjon bak
@@ -97,8 +97,8 @@
 
 | Krav | Status |
 |---|---|
-| **Eksporter hel konto**: alle mapper og meldinger, mappestruktur, frister, kategorier, regler, signaturer og kontooppsett, i én fil (Nordmail-arkiv) | ✅ testet |
-| **Importer hel konto** fra et Nordmail-arkiv, også til en annen konto eller maskin | 🧪 bygget, delvis testet |
+| **Eksporter hel konto**: alle mapper og meldinger, mappestruktur, frister, kategorier, regler, signaturer og kontooppsett, i én fil (ViddeMail-arkiv) | ✅ testet |
+| **Importer hel konto** fra et ViddeMail-arkiv, også til en annen konto eller maskin | 🧪 bygget, delvis testet |
 | Passord tas **ikke** med i eksport som standard. Valgfritt: kryptert med egen passordfrase (AES-256-GCM) | ✅ testet |
 | Eksporter mapper som **mbox** | ✅ testet |
 | Eksporter valgte meldinger som **.eml** | ✅ testet |
@@ -109,7 +109,7 @@
 | Flytte en hel konto mellom to servere (f.eks. gammelt webhotell → nytt), med fremdriftsvisning og mulighet for å fortsette etter avbrudd | ⬜ |
 | Eksporter/importer kontakter (vCard .vcf, CSV) | ⬜ |
 | Eksporter/importer kalender (iCalendar .ics) | ⬜ |
-| Sikkerhetskopi av hele Nordmail (alle kontoer + innstillinger), automatisk til valgt mappe, f.eks. NAS-en | ⬜ |
+| Sikkerhetskopi av hele ViddeMail (alle kontoer + innstillinger), automatisk til valgt mappe, f.eks. NAS-en | ⬜ |
 | Fremdrift, antall meldinger, og antall som feilet | ✅ |
 
 ## 7. Søk
@@ -161,7 +161,7 @@
 |---|---|
 | Mørkt og lyst tema, husker valget | ✅ |
 | Følg systemets tema automatisk | ✅ |
-| Nordmail-profil: #6366F1, #8B5CF6, #161925, #F8FAFC, Inter | ✅ |
+| ViddeMail-profil: #6366F1, #8B5CF6, #161925, #F8FAFC, Inter | ✅ |
 | Hurtigtaster i Outlook-stil, oversikt med «?» | ✅ |
 | Innstillingsside: kontoer, signaturer, utseende, regler, import/eksport, hurtigtaster, om | 🎨 (tema og signaturredigering virker) |
 | Justerbare panelbredder (dra i skillet, dobbeltklikk for standard), huskes | ✅ |
@@ -171,7 +171,7 @@
 | Antall uleste i vindustittelen / oppgavelinjen | ✅ |
 | Ikon i systemstatusfeltet med uleste-teller og meny | ✅ |
 | Behold i statusfeltet når vinduet lukkes (valgfritt) | ✅ |
-| Nordmail som standard e-postprogram (mailto:-lenker) | ✅ |
+| ViddeMail som standard e-postprogram (mailto:-lenker) | ✅ |
 
 ## 12. Sikkerhet og personvern
 
@@ -192,7 +192,7 @@
 | Programikon i alle størrelser | ✅ |
 | Automatisk oppdatering | ⬜ |
 | Publisering på GitHub (åpen kildekode eller privat repo – ikke bestemt) | ⬜ |
-| Sjekk av navnet «Nordmail» i varemerkeregister før offentlig lansering | ⬜ |
+| Sjekk av navnet «ViddeMail» i varemerkeregister før offentlig lansering | ⬜ |
 | Flathub (vises i Programvare-butikken i Zorin, Ubuntu, Fedora m.fl.): Flatpak-oppskrift og MetaInfo | 🧪 filer laget, ikke bygget; skjermbilder, lisensvalg og verifisering gjenstår |
 
 ---
@@ -216,7 +216,7 @@
 - ✅ Kalender med måned, uke og dag, minikalender, kalenderliste med farger og skjul/vis, detaljkort for avtaler, side om side ved overlapp.
 - ✅ Microsoft-kalendere hentes automatisk via Microsoft Graph (nye kontoer). Eksisterende kontoer får «Koble til kalender» (én ny innlogging).
 - ✅ CalDAV finnes automatisk for vanlige IMAP-kontoer når serveren støtter det (samme innlogging).
-- ✅ Avtaler med deltakere: Microsoft sender invitasjonen selv; for CalDAV sender Nordmail en ekte kalenderinvitasjon på e-post.
+- ✅ Avtaler med deltakere: Microsoft sender invitasjonen selv; for CalDAV sender ViddeMail en ekte kalenderinvitasjon på e-post.
 - ✅ Deling av Microsoft-kalendere (se alle detaljer / redigere / bare ledig-opptatt), fjerne deling.
 - ⬜ Deling av CalDAV-kalendere (ingen felles standard; gjøres hos leverandøren).
 - ⬜ Redigere eksisterende avtaler, svare på invitasjoner fra innboksen.
@@ -227,14 +227,14 @@
 
 ## 0.8.1 – oppdateringsvarsel
 
-- Nordmail sjekker GitHub ved oppstart og hver 6. time, og viser et varsel med «Last ned og installer».
+- ViddeMail sjekker GitHub ved oppstart og hver 6. time, og viser et varsel med «Last ned og installer».
 - Gmail: ren «Logg inn med Google» når Google-nøkkelen er lagt inn (app-passord bare som reserve).
 
 ## 0.8.0 – kontakter og grupper
 
 - Microsoft-kontakter (Outlook/Microsoft 365) hentes automatisk via Graph, og nye, endrede og slettede kontakter skrives tilbake.
 - CardDAV-kontakter kan redigeres og slettes på serveren.
-- Kontakter uten server lagres bare i Nordmail.
+- Kontakter uten server lagres bare i ViddeMail.
 - Kontaktgrupper med medlemmer (e-postadresser, virker på tvers av kontoer).
 - «Send e-post til gruppen», og gruppenavnet kan skrives i Til/Kopi/Blindkopi.
 
@@ -242,4 +242,4 @@
 - ✅ Videomøte på nye avtaler: Teams (Microsoft lager møtet når kalenderen tillater det), Jitsi (gratis, uten konto) eller innlimt lenke (Meet, Zoom, Webex).
 - ✅ «Bli med»-knapp i kalenderen (detaljkort, uke/dag) og i e-post (invitasjoner og vanlige e-poster med møtelenke).
 - ✅ Invitasjoner i e-post vises som kort med tid, sted, arrangør og Godta/Kanskje/Avslå. Microsoft-kontoer svarer via Microsoft; andre sender ekte kalendersvar og legger avtalen i CalDAV-kalenderen.
-- ⬜ Lage Google Meet-møter (krever at Nordmail registreres hos Google, som hos Microsoft).
+- ⬜ Lage Google Meet-møter (krever at ViddeMail registreres hos Google, som hos Microsoft).

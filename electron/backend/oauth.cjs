@@ -1,5 +1,5 @@
 // Innlogging via nettleser (OAuth 2.0 med PKCE) for Microsoft og Google.
-// Nordmail ser aldri passordet ditt; du logger inn hos Microsoft/Google, og vi får en nøkkel
+// ViddeMail ser aldri passordet ditt; du logger inn hos Microsoft/Google, og vi får en nøkkel
 // som bare gir tilgang til e-post. Nøkkelen krypteres med systemets nøkkelring.
 const { tl } = require('../i18n.cjs');
 const http = require('node:http');
@@ -24,7 +24,7 @@ const PROVIDERS = {
   },
 };
 
-// Nordmails egen registrering hos Microsoft og Google. Bygges inn i appen slik at brukerne bare trykker «Logg inn».
+// ViddeMails egen registrering hos Microsoft og Google. Bygges inn i appen slik at brukerne bare trykker «Logg inn».
 // Tom streng = ikke registrert ennå. Klient-ID for skrivebordsapper er ikke hemmelig.
 const BUILT_IN = {
   microsoft: { clientId: '5e8dae38-2584-49ff-be58-1a910c0211b3' },
@@ -41,7 +41,7 @@ function clientFor(provider) {
   const c = own.clientId ? own : BUILT_IN[provider];
   if (!c?.clientId) {
     const err = new Error(provider === 'microsoft'
-      ? tl('Innlogging hos Microsoft er ikke klar i denne versjonen av Nordmail ennå.')
+      ? tl('Innlogging hos Microsoft er ikke klar i denne versjonen av ViddeMail ennå.')
       : tl('Innlogging hos Google er ikke klar i denne versjonen. Bruk et app-passord i stedet.'));
     err.code = 'NOT_CONFIGURED';
     throw err;
@@ -76,7 +76,7 @@ function signIn(provider, loginHint) {
     const handler = async (req, res) => {
       const u = new URL(req.url, 'http://127.0.0.1');
       if (u.pathname !== '/') { res.writeHead(404).end(); return; }
-      const page = (msg) => `<!doctype html><meta charset="utf-8"><title>Nordmail</title><body style="font-family:sans-serif;background:#161925;color:#f1f5f9;display:grid;place-items:center;height:100vh;margin:0"><div style="text-align:center"><h2>${msg}</h2><p>Du kan lukke denne fanen og gå tilbake til Nordmail.</p></div>`;
+      const page = (msg) => `<!doctype html><meta charset="utf-8"><title>ViddeMail</title><body style="font-family:sans-serif;background:#161925;color:#f1f5f9;display:grid;place-items:center;height:100vh;margin:0"><div style="text-align:center"><h2>${msg}</h2><p>Du kan lukke denne fanen og gå tilbake til ViddeMail.</p></div>`;
       try {
         if (u.searchParams.get('state') !== state) throw new Error(tl('Ugyldig svar fra innloggingen'));
         if (u.searchParams.get('error')) throw new Error(u.searchParams.get('error_description') || u.searchParams.get('error'));

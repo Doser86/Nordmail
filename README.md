@@ -1,17 +1,17 @@
 <p align="center">
-  <img src="build/icons/256x256.png" width="96" alt="Nordmail">
+  <img src="build/icons/256x256.png" width="96" alt="ViddeMail">
 </p>
 
-<h1 align="center">Nordmail</h1>
+<h1 align="center">ViddeMail</h1>
 <p align="center"><b>Your mail. Your way.</b><br>A modern email, calendar and contacts app for Linux, Windows and Mac.</p>
 
 <p align="center">
-  <a href="https://github.com/Doser86/Nordmail/releases/download/v0.8.2/Nordmail-Setup-0.8.2.exe"><img src="https://img.shields.io/badge/Windows-Last%20ned%20.exe-6366f1?style=for-the-badge&logo=windows&logoColor=white" alt="Last ned for Windows"></a>
-  <a href="https://github.com/Doser86/Nordmail/releases/download/v0.8.2/Nordmail-0.8.2-mac.dmg"><img src="https://img.shields.io/badge/Mac-Last%20ned%20.dmg-8b5cf6?style=for-the-badge&logo=apple&logoColor=white" alt="Last ned for Mac"></a>
-  <a href="https://github.com/Doser86/Nordmail/releases/download/v0.8.2/nordmail_0.8.2_amd64.deb"><img src="https://img.shields.io/badge/Linux-Last%20ned%20.deb-6366f1?style=for-the-badge&logo=linux&logoColor=white" alt="Last ned for Linux (.deb)"></a>
-  <a href="https://github.com/Doser86/Nordmail/releases/download/v0.8.2/Nordmail-0.8.2.AppImage"><img src="https://img.shields.io/badge/Linux-AppImage-8b5cf6?style=for-the-badge&logo=linux&logoColor=white" alt="Last ned AppImage"></a>
+  <a href="https://github.com/Doser86/ViddeMail/releases/download/v0.8.2/ViddeMail-Setup-0.8.2.exe"><img src="https://img.shields.io/badge/Windows-Last%20ned%20.exe-6366f1?style=for-the-badge&logo=windows&logoColor=white" alt="Last ned for Windows"></a>
+  <a href="https://github.com/Doser86/ViddeMail/releases/download/v0.8.2/ViddeMail-0.8.2-mac.dmg"><img src="https://img.shields.io/badge/Mac-Last%20ned%20.dmg-8b5cf6?style=for-the-badge&logo=apple&logoColor=white" alt="Last ned for Mac"></a>
+  <a href="https://github.com/Doser86/ViddeMail/releases/download/v0.8.2/nordmail_0.8.2_amd64.deb"><img src="https://img.shields.io/badge/Linux-Last%20ned%20.deb-6366f1?style=for-the-badge&logo=linux&logoColor=white" alt="Last ned for Linux (.deb)"></a>
+  <a href="https://github.com/Doser86/ViddeMail/releases/download/v0.8.2/ViddeMail-0.8.2.AppImage"><img src="https://img.shields.io/badge/Linux-AppImage-8b5cf6?style=for-the-badge&logo=linux&logoColor=white" alt="Last ned AppImage"></a>
 </p>
-<p align="center"><sub>Versjon 0.8.2 · <a href="https://github.com/Doser86/Nordmail/releases">Alle versjoner</a> · <a href="#install">Installering</a> · <a href="#norsk">Norsk</a></sub></p>
+<p align="center"><sub>Versjon 0.8.2 · <a href="https://github.com/Doser86/ViddeMail/releases">Alle versjoner</a> · <a href="#install">Installering</a> · <a href="#norsk">Norsk</a></sub></p>
 
 
 ## Features
@@ -41,14 +41,14 @@
 
 ## Privacy and security
 
-- Nordmail has no server of its own. Your mail goes directly between your computer and your email provider.
+- ViddeMail has no server of its own. Your mail goes directly between your computer and your email provider.
 - Passwords and sign-in tokens are encrypted with the system keyring (GNOME Keyring / KWallet).
 - Email is sanitized and shown in an isolated frame. Scripts in emails never run.
-- Microsoft sign-in uses OAuth 2.0 with PKCE in your own browser. Nordmail never sees your Microsoft password.
+- Microsoft sign-in uses OAuth 2.0 with PKCE in your own browser. ViddeMail never sees your Microsoft password.
 
 ## Install
 
-Download the latest `.deb` or `.AppImage` from **[Releases](https://github.com/Doser86/Nordmail/releases/latest)**.
+Download the latest `.deb` or `.AppImage` from **[Releases](https://github.com/Doser86/ViddeMail/releases/latest)**.
 
 **Ubuntu, Zorin OS, Linux Mint, Debian, Pop!_OS**
 
@@ -60,8 +60,8 @@ sudo apt install ./nordmail_*_amd64.deb
 **Other distributions (AppImage)**
 
 ```bash
-chmod +x Nordmail-*.AppImage
-./Nordmail-*.AppImage
+chmod +x ViddeMail-*.AppImage
+./ViddeMail-*.AppImage
 ```
 
 ## Build from source
@@ -69,8 +69,8 @@ chmod +x Nordmail-*.AppImage
 Requires Node.js 22 or newer.
 
 ```bash
-git clone https://github.com/Doser86/Nordmail.git
-cd Nordmail
+git clone https://github.com/Doser86/ViddeMail.git
+cd ViddeMail
 npm install
 npm run app        # build and start the desktop app
 npm run dist       # .deb and .AppImage in release/
@@ -115,7 +115,7 @@ The app is written in Norwegian (source language). Other languages are a single 
 
 ## Norsk
 
-**Nordmail** er et moderne e-post-, kalender- og kontaktprogram for Linux.
+**ViddeMail** er et moderne e-post-, kalender- og kontaktprogram for Linux.
 
 - Microsoft 365, Outlook.com/Hotmail, Gmail og alle IMAP-kontoer, med automatisk oppsett
   - Jobb-Microsoft 365: IT må kanskje godkjenne appen én gang — se [Microsoft 365 for administratorer](docs/MICROSOFT-365-ADMIN.md)
@@ -124,7 +124,7 @@ The app is written in Norwegian (source language). Other languages are a single 
 - Teams- og Jitsi-møter, «Bli med»-knapp, svar på invitasjoner rett fra innboksen
 - Norsk og engelsk, mørkt og lyst tema, bakgrunner
 
-**Installere på Zorin / Ubuntu:** last ned `.deb` fra [Releases](https://github.com/Doser86/Nordmail/releases/latest) og kjør
+**Installere på Zorin / Ubuntu:** last ned `.deb` fra [Releases](https://github.com/Doser86/ViddeMail/releases/latest) og kjør
 
 ```bash
 cd ~/Nedlastinger

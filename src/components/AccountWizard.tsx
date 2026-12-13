@@ -10,7 +10,7 @@ interface Props {
 
 type Step = 'email' | 'password' | 'oauth';
 
-/** Legg til konto: skriv inn adressen, så finner Nordmail oppsettet selv. */
+/** Legg til konto: skriv inn adressen, så finner ViddeMail oppsettet selv. */
 export function AccountWizard({ onClose, onAdded }: Props) {
   const [step, setStep] = useState<Step>('email');
   const [email, setEmail] = useState('');
@@ -90,7 +90,7 @@ export function AccountWizard({ onClose, onAdded }: Props) {
         <div className="wizard-body">
           {step === 'email' && (
             <form onSubmit={(e) => { e.preventDefault(); findSettings(); }}>
-              <p className="lead">{tl("Skriv inn e-postadressen, så finner Nordmail innstillingene selv.")}</p>
+              <p className="lead">{tl("Skriv inn e-postadressen, så finner ViddeMail innstillingene selv.")}</p>
               <label className="s-label">{tl("Navn som vises for mottakerne")}</label>
               <input className="s-input" value={name} onChange={(e) => setName(e.target.value)} placeholder={tl("Navnet ditt")} />
               <label className="s-label">{tl("E-postadresse")}</label>
@@ -102,7 +102,7 @@ export function AccountWizard({ onClose, onAdded }: Props) {
           {step === 'oauth' && disc && disc.provider === 'microsoft' && oauthReady && !oauthReady.microsoft && (
             <div>
               <p className="lead"><b>{email}</b> {tl("er en Microsoft-konto.")}</p>
-              <p className="hint">{tl("Microsoft slipper bare inn e-postprogram som er registrert hos dem. Nordmail er ikke registrert ennå, så Microsoft-kontoer kan ikke legges til i denne versjonen. Det kommer i en oppdatering.")}</p>
+              <p className="hint">{tl("Microsoft slipper bare inn e-postprogram som er registrert hos dem. ViddeMail er ikke registrert ennå, så Microsoft-kontoer kan ikke legges til i denne versjonen. Det kommer i en oppdatering.")}</p>
               <p className="hint">{tl("Eget domene, Gmail og andre IMAP-kontoer virker allerede.")}</p>
               <div className="dialog-actions"><button className="s-btn" onClick={() => setStep('email')}>{tl("Tilbake")}</button></div>
             </div>
@@ -110,10 +110,10 @@ export function AccountWizard({ onClose, onAdded }: Props) {
           {step === 'oauth' && disc && !(disc.provider === 'microsoft' && oauthReady && !oauthReady.microsoft) && (
             <div>
               <p className="lead">
-                {disc.provider === 'gmail' ? tl("Google") : tl("Microsoft")} {tl("krever at du logger inn i nettleseren. Nordmail ser aldri passordet ditt; du får en nøkkel som bare gir tilgang til e-posten, og den lagres kryptert.")}
+                {disc.provider === 'gmail' ? tl("Google") : tl("Microsoft")} {tl("krever at du logger inn i nettleseren. ViddeMail ser aldri passordet ditt; du får en nøkkel som bare gir tilgang til e-posten, og den lagres kryptert.")}
               </p>
               {disc.provider === 'microsoft' && (
-                <p className="hint">{tl("Jobbkontoer (Microsoft 365): noen bedrifter krever at IT-avdelingen godkjenner nye e-postprogram. Får du beskjed om det, må IT godkjenne Nordmail.")}</p>
+                <p className="hint">{tl("Jobbkontoer (Microsoft 365): noen bedrifter krever at IT-avdelingen godkjenner nye e-postprogram. Får du beskjed om det, må IT godkjenne ViddeMail.")}</p>
               )}
               <button className="s-btn primary big" onClick={signIn} disabled={busy}>
                 {busy ? <Loader2 size={16} className="spin" /> : <KeyRound size={16} />} {tl("Logg inn hos")}{' '}{disc.provider === 'gmail' ? tl("Google") : tl("Microsoft")}

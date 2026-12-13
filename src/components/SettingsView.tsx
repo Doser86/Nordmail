@@ -91,7 +91,7 @@ export function SettingsView(p: Props) {
   const nav: [Section, string, typeof Info][] = [
     ['kontoer', tl("Kontoer"), UserRound], ['signaturer', tl("Signaturer"), PenLine], ['utseende', tl("Utseende og varsler"), Palette],
     ['regler', tl("Regler"), Workflow], ['import', tl("Import og eksport"), ArrowDownToLine], ['personvern', tl("Personvern og sikkerhet"), Shield],
-    ['snarveier', tl("Hurtigtaster"), Keyboard], ['om', tl("Om Nordmail"), Info],
+    ['snarveier', tl("Hurtigtaster"), Keyboard], ['om', tl("Om ViddeMail"), Info],
   ];
 
   const updateSig = (patch: Partial<Signature>) => p.onSignatures(p.signatures.map((s) => (s.id === sigSel ? { ...s, ...patch } : s)));
@@ -144,8 +144,8 @@ export function SettingsView(p: Props) {
                         </button>
                         <button className="icon-btn" title={tl("Kalender og kontakter (CalDAV/CardDAV)")} onClick={() => { setDavFor(a.id); setDav({ url: '', user: a.email, password: '' }); }}><CalendarDays size={17} /></button>
                         {a.needsLogin && <button className="s-btn" onClick={() => run('login', () => nm!.accounts.oauth(a.kind === 'gmail' ? 'google' : 'microsoft', a.email, a.id), () => tl("Innlogget"))}>{tl("Logg inn på nytt")}</button>}
-                        <button className="icon-btn danger" title={tl("Fjern kontoen fra Nordmail")} onClick={() => setDialog({
-                          title: tl("Fjerne {0}?", a.email), message: tl("Kontoen og den lokale kopien av e-posten fjernes fra Nordmail. Ingenting slettes på serveren."),
+                        <button className="icon-btn danger" title={tl("Fjern kontoen fra ViddeMail")} onClick={() => setDialog({
+                          title: tl("Fjerne {0}?", a.email), message: tl("Kontoen og den lokale kopien av e-posten fjernes fra ViddeMail. Ingenting slettes på serveren."),
                           confirmLabel: tl("Fjern kontoen"), danger: true, onConfirm: () => run('rm', () => nm!.accounts.remove(a.id).then(p.onAccountsChanged), () => tl("Kontoen er fjernet")),
                         })}><Trash2 size={17} /></button>
                       </>
@@ -154,7 +154,7 @@ export function SettingsView(p: Props) {
                   </div>
                   {editAcc === a.id && (
                     <div className="acc-edit">
-                      <label>{tl("Navn i Nordmail")}<input className="s-input" defaultValue={a.name} onBlur={(e) => e.target.value.trim() && e.target.value !== a.name && p.onUpdateAccount(a.id, { name: e.target.value.trim() })} /></label>
+                      <label>{tl("Navn i ViddeMail")}<input className="s-input" defaultValue={a.name} onBlur={(e) => e.target.value.trim() && e.target.value !== a.name && p.onUpdateAccount(a.id, { name: e.target.value.trim() })} /></label>
                       <label>{tl("Navnet mottakerne ser")}<input className="s-input" defaultValue={a.displayName ?? a.name} onBlur={(e) => p.onUpdateAccount(a.id, { displayName: e.target.value.trim() })} /></label>
                       <label>{tl("Gruppe (f.eks. bedriften)")}
                         <input className="s-input" list="nm-groups" defaultValue={a.group ?? ''} placeholder={tl("Ingen gruppe")} onBlur={(e) => (e.target.value.trim() || null) !== (a.group ?? null) && p.onUpdateAccount(a.id, { group: e.target.value.trim() || null })} />
@@ -198,12 +198,12 @@ export function SettingsView(p: Props) {
                 <>
                   <details className="guide adv-box">
                   <summary>{tl("Avansert: egen app-registrering hos Microsoft eller Google")}</summary>
-                  <p className="lead" style={{ marginTop: 10 }}>{tl("Trengs bare hvis du vil bruke din egen registrering i stedet for Nordmails innebygde.")}</p>
+                  <p className="lead" style={{ marginTop: 10 }}>{tl("Trengs bare hvis du vil bruke din egen registrering i stedet for ViddeMails innebygde.")}</p>
                   <details className="guide">
                     <summary>{tl("Slik lager du klient-ID hos Microsoft")}</summary>
                     <ol>
                       <li>{tl("Gå til")}{' '}<b>{tl("portal.azure.com")}</b> {tl("→ Microsoft Entra ID → Appregistreringer → Ny registrering. Det krever en organisasjonskatalog (tenant); personlige kontoer alene kan ikke lenger registrere apper.")}</li>
-                      <li>{tl("Navn:")}{' '}<i>Nordmail</i>{tl(". Kontotyper:")}{' '}<i>{tl("Kontoer i hvilken som helst organisasjonskatalog og personlige Microsoft-kontoer")}</i>.</li>
+                      <li>{tl("Navn:")}{' '}<i>ViddeMail</i>{tl(". Kontotyper:")}{' '}<i>{tl("Kontoer i hvilken som helst organisasjonskatalog og personlige Microsoft-kontoer")}</i>.</li>
                       <li>{tl("Omdirigerings-URI: velg")}{' '}<i>{tl("Offentlig klient/opprinnelig (mobil og skrivebord)")}</i> {tl("og skriv")}{' '}<code>{tl("http://localhost")}</code>.</li>
                       <li>{tl("Kopier")}{' '}<b>{tl("Program-ID (klient)")}</b> {tl("fra oversiktssiden og lim den inn under.")}</li>
                     </ol>
@@ -314,8 +314,8 @@ export function SettingsView(p: Props) {
               {p.live && (
                 <>
                   <label className="s-check"><input type="checkbox" checked={prefs.notifications !== false} onChange={(e) => setPref('notifications', e.target.checked)} /> {tl("Varsel på skrivebordet når det kommer ny e-post")}</label>
-                  <label className="s-check"><input type="checkbox" checked={!!prefs.minimizeToTray} onChange={(e) => setPref('minimizeToTray', e.target.checked)} /> {tl("Behold Nordmail i statusfeltet når vinduet lukkes")}</label>
-                  <label className="s-check"><input type="checkbox" checked={!!info?.mailto} onChange={(e) => nm!.app.setDefaultMail(e.target.checked).then(() => nm!.app.info().then(setInfo))} /> {tl("Bruk Nordmail når jeg klikker på e-postlenker (mailto)")}</label>
+                  <label className="s-check"><input type="checkbox" checked={!!prefs.minimizeToTray} onChange={(e) => setPref('minimizeToTray', e.target.checked)} /> {tl("Behold ViddeMail i statusfeltet når vinduet lukkes")}</label>
+                  <label className="s-check"><input type="checkbox" checked={!!info?.mailto} onChange={(e) => nm!.app.setDefaultMail(e.target.checked).then(() => nm!.app.info().then(setInfo))} /> {tl("Bruk ViddeMail når jeg klikker på e-postlenker (mailto)")}</label>
                 </>
               )}
             </>
@@ -418,7 +418,7 @@ export function SettingsView(p: Props) {
           {section === 'import' && (
             <>
               <h1>{tl("Import og eksport")}</h1>
-              <p className="lead">{tl("Flytt hele kontoer inn og ut av Nordmail, med mapper, flagg, frister, kategorier, regler og signaturer. Mappene lagres som mbox, som også Thunderbird og andre kan lese.")}</p>
+              <p className="lead">{tl("Flytt hele kontoer inn og ut av ViddeMail, med mapper, flagg, frister, kategorier, regler og signaturer. Mappene lagres som mbox, som også Thunderbird og andre kan lese.")}</p>
               {!p.live && <Soon text={tl("i skrivebordsappen")} />}
               {p.live && (
                 <>
@@ -432,7 +432,7 @@ export function SettingsView(p: Props) {
                   <div className="s-cards">
                     <div className="s-card">
                       <ArrowUpFromLine size={22} /><b>{tl("Eksporter")}</b>
-                      <small>{tl("Hel konto som Nordmail-arkiv, eller valgt mappe som mbox.")}</small>
+                      <small>{tl("Hel konto som ViddeMail-arkiv, eller valgt mappe som mbox.")}</small>
                       <button className="s-btn" disabled={!ioAccount || !!busy} onClick={() => setDialog({
                         title: tl("Eksporter hel konto"), message: tl("Vil du ta med innloggingen? Skriv i så fall en passordfrase som krypterer den. La feltet stå tomt for å eksportere uten passord."),
                         input: '', placeholder: tl("Passordfrase (valgfritt)"), confirmLabel: tl("Eksporter"), cancelLabel: tl("Avbryt"), allowEmpty: true, password: true,
@@ -442,8 +442,8 @@ export function SettingsView(p: Props) {
                     </div>
                     <div className="s-card">
                       <ArrowDownToLine size={22} /><b>{tl("Importer")}</b>
-                      <small>{tl("Nordmail-arkiv, mbox, .eml, Outlook .pst og .msg. Meldingene lastes opp til kontoen, så de finnes på alle enhetene dine.")}</small>
-                      <button className="s-btn" disabled={!ioAccount || !!busy} onClick={() => run('impacc', () => nm!.archive.importAccount(ioAccount), (r) => { const x = r as { imported: number; failed: number }; return tl("Importert {0} meldinger{1}", x.imported, x.failed ? tl(", {0} feilet", x.failed) : ''); })}>{tl("Importer Nordmail-arkiv …")}</button>
+                      <small>{tl("ViddeMail-arkiv, mbox, .eml, Outlook .pst og .msg. Meldingene lastes opp til kontoen, så de finnes på alle enhetene dine.")}</small>
+                      <button className="s-btn" disabled={!ioAccount || !!busy} onClick={() => run('impacc', () => nm!.archive.importAccount(ioAccount), (r) => { const x = r as { imported: number; failed: number }; return tl("Importert {0} meldinger{1}", x.imported, x.failed ? tl(", {0} feilet", x.failed) : ''); })}>{tl("Importer ViddeMail-arkiv …")}</button>
                       <button className="s-btn" disabled={!ioAccount || !!busy} onClick={() => run('pst', () => nm!.archive.importPst(ioAccount), (r) => { const x = r as { imported: number; failed: number }; return tl("Importert {0} meldinger fra Outlook{1}", x.imported, x.failed ? tl(", {0} feilet", x.failed) : ''); })}>{tl("Importer fra Outlook (.pst) …")}</button>
                       <button className="s-btn" disabled={!ioFolder || !!busy} onClick={() => run('files', () => nm!.archive.importFiles(ioFolder), (r) => { const x = r as { imported: number; failed: number }; return tl("Importert {0} meldinger{1}", x.imported, x.failed ? tl(", {0} feilet", x.failed) : ''); })}>{tl("Importer filer til mappen (.eml, .mbox, .msg) …")}</button>
                     </div>
@@ -465,7 +465,7 @@ export function SettingsView(p: Props) {
                     <div className="grow"><b>{info.secureStorage ? tl("Passord lagres i systemets nøkkelring") : tl("Fant ingen nøkkelring på maskinen")}</b>
                       <small>{info.secureStorage ? tl("Kryptert via {0}.", info.storageBackend) : tl("Passord krypteres med en lokal nøkkel som bare din bruker kan lese. Installer GNOME-nøkkelring (gnome-keyring) for bedre beskyttelse.")}</small></div></div>
                 )}
-                <div className="s-row"><CheckCircle2 size={18} className="ok-ico" /><div className="grow"><b>{tl("All e-post ligger på din maskin")}</b><small>{tl("Nordmail har ingen egen server. E-posten går direkte mellom maskinen din og e-postleverandøren.")}</small></div></div>
+                <div className="s-row"><CheckCircle2 size={18} className="ok-ico" /><div className="grow"><b>{tl("All e-post ligger på din maskin")}</b><small>{tl("ViddeMail har ingen egen server. E-posten går direkte mellom maskinen din og e-postleverandøren.")}</small></div></div>
               </div>
             </>
           )}
@@ -480,7 +480,7 @@ export function SettingsView(p: Props) {
           {section === 'om' && (
             <div className="about">
               <img src={logo} alt="" width={96} height={96} />
-              <h1>Nordmail</h1>
+              <h1>ViddeMail</h1>
               <div className="tagline">{tl("Your mail. Your way.")}</div>
               <p>{tl("Versjon")}{' '}{p.version}{p.live ? '' : tl(" · testversjon med eksempeldata")}</p>
               <p>{tl("E-post, kalender og kontakter for Linux, Windows og Mac.")}</p>

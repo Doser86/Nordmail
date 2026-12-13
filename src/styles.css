@@ -3,7 +3,7 @@
   --radius: 8px;
 }
 
-/* Nordmail-profil: primær #6366F1 (indigo), sekundær #8B5CF6 (lilla),
+/* ViddeMail-profil: primær #6366F1 (indigo), sekundær #8B5CF6 (lilla),
    mørk bakgrunn #161925, lys bakgrunn #F8FAFC, skrift Inter.
    --accent er fargen på tekst og ikoner. I mørkt tema er den en lysere tone av indigo,
    fordi #6366F1 blir for svak som tekst på mørk bakgrunn. Knapper og flater bruker #6366F1. */
@@ -257,7 +257,7 @@ input, textarea, select { font: inherit; color: inherit; }
 .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--surface-2); border: 1px solid var(--border); box-shadow: var(--shadow); padding: 10px 16px; border-radius: var(--radius); display: flex; gap: 14px; align-items: center; z-index: 30; }
 .toast button { color: var(--accent); font-weight: 600; }
 
-/* ---------- Nordmail-egne elementer ---------- */
+/* ---------- ViddeMail-egne elementer ---------- */
 [data-theme='dark'] { --ridge-back: #6366f11f; --ridge-front: #8b5cf626; }
 [data-theme='light'] { --ridge-back: #6366f114; --ridge-front: #8b5cf61a; }
 .pane { border-radius: 14px; }

@@ -28,5 +28,5 @@ export const joinLabel = (p?: string | null) => tl('Bli med i {0}', providerName
 export function newJitsiUrl(title: string): string {
   const slug = (title || 'Mote').normalize('NFKD').replace(/[^\w]+/g, '').slice(0, 24) || 'Mote';
   const rnd = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(36).padStart(2, '0')).join('');
-  return `https://meet.jit.si/Nordmail-${slug}-${rnd}`;
+  return `https://meet.jit.si/ViddeMail-${slug}-${rnd}`;
 }

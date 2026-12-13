@@ -1,4 +1,4 @@
-// Electron-skall for Nordmail.
+// Electron-skall for ViddeMail.
 // Grensesnittet lastes fra en egen app://-protokoll, og vinduet kjører isolert (ingen Node-tilgang i grensesnittet).
 // All kontakt med e-postservere skjer her i hovedprosessen, via backend/-modulene.
 const { tl } = require('./i18n.cjs');
@@ -8,6 +8,14 @@ const fs = require('node:fs');
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
 
+// Programmet het Nordmail før 0.9.0. Finnes data fra da, kjører appen videre under det gamle interne navnet:
+// samme datamappe (database, kontoer) og samme nøkkel i systemets nøkkelring, så ingen passord eller
+// innloggingsnøkler må legges inn på nytt. Må skje før noe annet bruker app.getPath('userData').
+{
+  const gammel = path.join(app.getPath('appData'), 'Nordmail');
+  if (fs.existsSync(path.join(gammel, 'nordmail.db'))) { app.setName('Nordmail'); app.setPath('userData', gammel); }
+}
+
 const DIST = path.join(__dirname, '..', 'dist');
 const DEV_URL = process.env.NORDMAIL_DEV_URL; // f.eks. http://localhost:5173 under utvikling
 const ATT_DIR = path.join(app.getPath('temp'), 'nordmail-vedlegg');
@@ -16,7 +24,7 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
 ]);
 
-// Bare én Nordmail om gangen; mailto:-lenker sendes til vinduet som allerede er åpent
+// Bare én ViddeMail om gangen; mailto:-lenker sendes til vinduet som allerede er åpent
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 
 let win = null;
@@ -41,7 +49,7 @@ function createWindow() {
     height: 920,
     minWidth: 1000,
     minHeight: 600,
-    title: 'Nordmail',
+    title: 'ViddeMail',
     backgroundColor: '#161925',
     icon: path.join(__dirname, 'icon.png'),
     autoHideMenuBar: true,
@@ -122,7 +130,7 @@ function setupTray() {
   try {
     const icon = nativeImage.createFromPath(path.join(__dirname, 'icon.png')).resize({ width: 22, height: 22 });
     tray = new Tray(icon);
-    tray.setToolTip('Nordmail');
+    tray.setToolTip('ViddeMail');
     trayMenu();
     tray.on('click', () => { if (win?.isVisible()) win.focus(); else win?.show(); });
   } catch { tray = null; }
@@ -132,7 +140,7 @@ function trayMenu() {
   if (!tray) return;
   {
     const menu = Menu.buildFromTemplate([
-      { label: tl('Åpne Nordmail'), click: () => { win?.show(); win?.focus(); } },
+      { label: tl('Åpne ViddeMail'), click: () => { win?.show(); win?.focus(); } },
       { label: tl('Skriv ny e-post'), click: () => { win?.show(); win?.focus(); send('compose', {}); } },
       { label: tl('Synkroniser nå'), click: () => syncAll() },
       { type: 'separator' },
@@ -366,7 +374,7 @@ function registerIpc() {
   });
   h('archive.exportAccount', async (accountId, passphrase) => {
     const a = db.get().prepare('SELECT email FROM accounts WHERE id = ?').get(accountId);
-    const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('documents'), `${a?.email || 'konto'} ${new Date().toISOString().slice(0, 10)}.nordmail`), filters: [{ name: tl('Nordmail-arkiv'), extensions: ['nordmail'] }] });
+    const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('documents'), `${a?.email || 'konto'} ${new Date().toISOString().slice(0, 10)}.nordmail`), filters: [{ name: tl('ViddeMail-arkiv'), extensions: ['nordmail'] }] });
     if (r.canceled || !r.filePath) return null;
     return { ...(await archive.exportAccount(accountId, r.filePath, { passphrase }, progress(tl('Eksporterer konto')))), file: r.filePath };
   });
@@ -391,7 +399,7 @@ function registerIpc() {
     return archive.importPst(r.filePaths[0], accountId, progress(tl('Importerer fra Outlook')));
   });
   h('archive.importAccount', async (accountId) => {
-    const r = await dialog.showOpenDialog(win, { title: tl('Velg Nordmail-arkiv'), properties: ['openFile'], filters: [{ name: tl('Nordmail-arkiv'), extensions: ['nordmail', 'zip'] }] });
+    const r = await dialog.showOpenDialog(win, { title: tl('Velg ViddeMail-arkiv'), properties: ['openFile'], filters: [{ name: tl('ViddeMail-arkiv'), extensions: ['nordmail', 'zip'] }] });
     if (r.canceled || !r.filePaths[0]) return null;
     return archive.importAccount(r.filePaths[0], accountId, progress(tl('Importerer konto')));
   });
@@ -429,14 +437,14 @@ function registerIpc() {
   h('groups.save', (g) => ctDone(contacts.saveGroup(g)));
   h('groups.remove', (id) => ctDone(contacts.removeGroup(id)));
 
-  // Dra vedlegg ut av Nordmail til skrivebordet eller filbehandleren
+  // Dra vedlegg ut av ViddeMail til skrivebordet eller filbehandleren
   ipcMain.on('nm:drag', (e, file) => {
     if (typeof file !== 'string' || !path.normalize(file).startsWith(ATT_DIR) || !fs.existsSync(file)) return;
     e.sender.startDrag({ file, icon: nativeImage.createFromPath(path.join(__dirname, 'icon.png')).resize({ width: 48, height: 48 }) });
   });
 
   ipcMain.on('nm:unread', (_e, n) => {
-    tray?.setToolTip(n ? tl('Nordmail – {0} uleste', n) : 'Nordmail');
+    tray?.setToolTip(n ? tl('ViddeMail – {0} uleste', n) : 'ViddeMail');
     try { app.setBadgeCount(n); } catch { /* ikke støttet på alle skrivebord */ }
   });
 }

@@ -1,9 +1,9 @@
-// Ser etter nye versjoner av Nordmail på GitHub og laster ned riktig fil for maskinen.
+// Ser etter nye versjoner av ViddeMail på GitHub og laster ned riktig fil for maskinen.
 const { app, net, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const REPO = 'Doser86/Nordmail';
+const REPO = 'Doser86/ViddeMail';
 const LATEST = () => process.env.NORDMAIL_UPDATE_URL || `https://api.github.com/repos/${REPO}/releases/latest`;
 
 /** 0.10.0 > 0.9.2 osv. */
@@ -25,7 +25,7 @@ function pickAsset(assets, platform = process.platform, appImage = !!process.env
 let latest = null;
 
 async function check() {
-  const r = await net.fetch(LATEST(), { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Nordmail' } });
+  const r = await net.fetch(LATEST(), { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'ViddeMail' } });
   if (!r.ok) throw new Error(`GitHub svarte ${r.status}`);
   const rel = await r.json();
   const version = String(rel.tag_name || '').replace(/^v/, '');
@@ -44,7 +44,7 @@ async function install(onProgress) {
   fs.mkdirSync(dir, { recursive: true });
   const target = path.join(dir, latest.file.name);
   const tmp = target + '.part';
-  const r = await net.fetch(latest.file.url, { headers: { 'User-Agent': 'Nordmail' } });
+  const r = await net.fetch(latest.file.url, { headers: { 'User-Agent': 'ViddeMail' } });
   if (!r.ok || !r.body) throw new Error(`Nedlastingen feilet (${r.status})`);
   const total = Number(r.headers.get('content-length')) || latest.file.size || 0;
   const out = fs.createWriteStream(tmp);

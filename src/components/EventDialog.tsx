@@ -79,7 +79,7 @@ export function EventDialog({ start, allDay: initialAllDay, calendars, people, o
           <button type="button" className={meeting === 'link' ? 'on' : ''} onClick={() => setMeeting('link')}>{tl('Lim inn lenke')}</button>
         </div>
         {meeting === 'teams' && <small className="hint">{tl('Microsoft lager Teams-møtet og legger lenken i invitasjonen.')}</small>}
-        {meeting === 'jitsi' && <small className="hint">{tl('Nordmail lager en møtelenke hos Jitsi. Ingen trenger konto for å bli med.')}</small>}
+        {meeting === 'jitsi' && <small className="hint">{tl('ViddeMail lager en møtelenke hos Jitsi. Ingen trenger konto for å bli med.')}</small>}
         {meeting === 'link' && (
           <>
             <input className="s-input" style={{ marginTop: 6 }} placeholder={tl('Møtelenke fra Google Meet, Zoom, Teams …')} value={link} onChange={(x) => setLink(x.target.value)} />

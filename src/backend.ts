@@ -35,7 +35,7 @@ export interface NmEvent { type: string; [k: string]: unknown }
 
 type Fn<A extends unknown[] = unknown[], R = unknown> = (...a: A) => Promise<R>;
 
-export interface NordmailApi {
+export interface ViddeMailApi {
   platform: string;
   app: { info: Fn<[], { version: string; secureStorage: boolean; storageBackend: string; mailto: boolean }>; setDefaultMail: Fn<[boolean], boolean> };
   settings: { get: Fn<[string], unknown>; set: Fn<[string, unknown], boolean> };
@@ -94,7 +94,7 @@ export interface RawMessage extends Omit<Message, 'date' | 'flagDue' | 'snoozedU
   listUnsubscribe?: string | null;
 }
 
-export const nm: NordmailApi | undefined = (window as unknown as { nordmail?: NordmailApi }).nordmail;
+export const nm: ViddeMailApi | undefined = (window as unknown as { nordmail?: ViddeMailApi }).nordmail;
 
 export function toMessage(r: RawMessage): Message {
   return {

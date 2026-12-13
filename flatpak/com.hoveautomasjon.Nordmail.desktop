@@ -1,5 +1,5 @@
 [Desktop Entry]
-Name=Nordmail
+Name=ViddeMail
 Comment=Your mail. Your way.
 Comment[nb]=E-post, kalender og kontakter
 Exec=nordmail %U

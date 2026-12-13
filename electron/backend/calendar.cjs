@@ -81,7 +81,7 @@ async function deleteEvent(eventId) {
   return cal.provider === 'graph' ? graph.deleteEvent(ev) : dav.deleteEvent(eventId);
 }
 
-function notShareable() { const e = new Error(tl('Denne kalenderen kan ikke deles fra Nordmail. Del den fra leverandørens nettside.')); e.code = 'NOSHARE'; return e; }
+function notShareable() { const e = new Error(tl('Denne kalenderen kan ikke deles fra ViddeMail. Del den fra leverandørens nettside.')); e.code = 'NOSHARE'; return e; }
 async function listShares(calendarId) { const c = calRow(calendarId); if (c.provider !== 'graph') throw notShareable(); return graph.listShares(calendarId); }
 async function share(calendarId, email, role) { const c = calRow(calendarId); if (c.provider !== 'graph') throw notShareable(); return graph.share(calendarId, email, role); }
 async function unshare(calendarId, permId) { const c = calRow(calendarId); if (c.provider !== 'graph') throw notShareable(); return graph.unshare(calendarId, permId); }

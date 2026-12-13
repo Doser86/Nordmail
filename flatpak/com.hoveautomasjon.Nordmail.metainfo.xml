@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
   <id>com.hoveautomasjon.Nordmail</id>
-  <name>Nordmail</name>
+  <name>ViddeMail</name>
   <summary>Your mail. Your way.</summary>
   <summary xml:lang="nb">E-post, kalender og kontakter for Linux</summary>
   <developer id="com.hoveautomasjon">
@@ -9,11 +9,11 @@
   </developer>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>LicenseRef-proprietary</project_license>
-  <url type="homepage">https://github.com/Doser86/Nordmail</url>
-  <url type="bugtracker">https://github.com/Doser86/Nordmail/issues</url>
+  <url type="homepage">https://github.com/Doser86/ViddeMail</url>
+  <url type="bugtracker">https://github.com/Doser86/ViddeMail/issues</url>
   <description>
-    <p>Nordmail is a modern email, calendar and contacts app for Linux, inspired by the best desktop email clients.</p>
-    <p xml:lang="nb">Nordmail er et moderne program for e-post, kalender og kontakter på Linux.</p>
+    <p>ViddeMail is a modern email, calendar and contacts app for Linux, inspired by the best desktop email clients.</p>
+    <p xml:lang="nb">ViddeMail er et moderne program for e-post, kalender og kontakter på Linux.</p>
     <ul>
       <li>Microsoft 365, Outlook.com, Gmail and any IMAP account in one unified inbox</li>
       <li>Fast local search, rules, flags with due dates, snooze and categories</li>

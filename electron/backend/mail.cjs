@@ -374,7 +374,7 @@ async function setFlags(ids, change) {
   }
 }
 
-/** Lokale felt (frist, fest, utsett, kategorier) lagres bare i Nordmail */
+/** Lokale felt (frist, fest, utsett, kategorier) lagres bare i ViddeMail */
 function setLocal(ids, p) {
   const d = db.get();
   for (const id of ids) {
@@ -503,7 +503,7 @@ async function buildRaw(acc, draft) {
     inReplyTo: draft.inReplyTo || undefined,
     references: draft.references || undefined,
     attachments: [...inline, ...(draft.attachments || []).map((a) => ({ filename: a.name, contentType: a.type || undefined, content: Buffer.from(a.data) }))],
-    headers: { 'X-Mailer': 'Nordmail' },
+    headers: { 'X-Mailer': 'ViddeMail' },
     ...(draft.icalEvent ? { icalEvent: draft.icalEvent } : {}),
   });
   mail.keepBcc = false;
@@ -548,7 +548,7 @@ function friendlyError(e) {
   const m = String(e?.responseText || e?.response || e?.message || e?.code || e);
   if (/EHOSTUNREACH|ENETUNREACH/i.test(m)) return tl('Fikk ikke kontakt med serveren. Sjekk servernavn og nettverk.');
   if (/ALREADYEXISTS|already exists/i.test(m)) return tl('Det finnes allerede en mappe med det navnet.');
-  if (/Connection not available|NoConnection|ECONNRESET|socket hang up|Unexpected close/i.test(m)) return tl('Serveren brøt forbindelsen. Nordmail kobler til igjen ved neste synkronisering.');
+  if (/Connection not available|NoConnection|ECONNRESET|socket hang up|Unexpected close/i.test(m)) return tl('Serveren brøt forbindelsen. ViddeMail kobler til igjen ved neste synkronisering.');
   if (/AUTHENTICATIONFAILED|Invalid credentials|authentication failed|535|LOGIN failed|auth/i.test(m)) return tl('Feil brukernavn eller passord.');
   if (/ENOTFOUND|getaddrinfo/i.test(m)) return tl('Fant ikke serveren. Sjekk servernavnet.');
   if (/ECONNREFUSED/i.test(m)) return tl('Serveren avviste tilkoblingen. Sjekk port og kryptering.');

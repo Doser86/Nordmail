@@ -24,7 +24,7 @@ const where = (c: Contact, accounts: Account[]) => {
   const a = accounts.find((x) => x.id === c.accountId);
   if (c.provider === 'graph') return tl('Microsoft · {0}', a?.email ?? '');
   if (c.provider === 'carddav') return tl('Server · {0}', a?.email ?? '');
-  return tl('Bare i Nordmail');
+  return tl('Bare i ViddeMail');
 };
 
 export function ContactsView(p: Props) {
@@ -155,7 +155,7 @@ function ContactForm({ contact, accounts, onSave, onCancel }: { contact: Contact
       {!contact && (
         <label>{tl("Lagre i")}
           <select value={acc} onChange={(e) => setAcc(e.target.value)}>
-            <option value="">{tl("Bare i Nordmail")}</option>
+            <option value="">{tl("Bare i ViddeMail")}</option>
             {accounts.map((a) => <option key={a.id} value={a.id}>{a.email}</option>)}
           </select>
         </label>

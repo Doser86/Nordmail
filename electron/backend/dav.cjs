@@ -121,7 +121,7 @@ function buildIcs(e, uid, organizer, method) {
   const att = (e.attendees || []).map((a) => `ATTENDEE;CN=${esc(a.name || a.email)};ROLE=REQ-PARTICIPANT;PARTSTAT=${(a.partstat || 'NEEDS-ACTION').toUpperCase()};RSVP=TRUE${method ? '' : ';SCHEDULE-AGENT=CLIENT'}:mailto:${a.email}`);
   const joinUrl = e.meeting?.url || null;
   const desc = [e.description, joinUrl ? `${tl('Bli med i videomøtet')}: ${joinUrl}` : null].filter(Boolean).join('\n\n');
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nordmail//NO', method ? `METHOD:${method}` : null, 'BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${icsDate(Date.now())}`,
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ViddeMail//NO', method ? `METHOD:${method}` : null, 'BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${icsDate(Date.now())}`,
     e.allDay ? `DTSTART;VALUE=DATE:${icsDay(e.start)}` : `DTSTART:${icsDate(e.start)}`,
     e.allDay ? `DTEND;VALUE=DATE:${icsDay(e.end)}` : `DTEND:${icsDate(e.end)}`,
     `SUMMARY:${esc(e.title)}`, (e.location || joinUrl) ? `LOCATION:${esc(e.location || joinUrl)}` : null, desc ? `DESCRIPTION:${esc(desc)}` : null,
@@ -138,7 +138,7 @@ async function createEvent(calendarId, e) {
   const c = await davClient(acc, 'caldav');
   const uid = e.uid || `${crypto.randomUUID()}@nordmail`;
   const organizer = e.organizer || { email: acc.email, name: acc.config.displayName || acc.name };
-  // SCHEDULE-AGENT=CLIENT: Nordmail sender invitasjonen selv, så serveren ikke sender en ekstra
+  // SCHEDULE-AGENT=CLIENT: ViddeMail sender invitasjonen selv, så serveren ikke sender en ekstra
   await c.createCalendarObject({ calendar: { url: cal.url }, filename: `${uid}.ics`, iCalString: buildIcs(e, uid, organizer, null) });
   if ((e.attendees || []).length && !e.noInvite) {
     const mail = require('./mail.cjs');
