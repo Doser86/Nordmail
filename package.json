@@ -1,6 +1,6 @@
 {
   "name": "nordmail",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "ViddeMail – a modern email, calendar and contacts app for Linux. Your mail. Your way.",
   "main": "electron/main.cjs",
   "scripts": {

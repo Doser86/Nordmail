@@ -2,6 +2,7 @@
 const { app, net, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawn } = require('node:child_process');
 
 const REPO = 'Doser86/ViddeMail';
 const LATEST = () => process.env.NORDMAIL_UPDATE_URL || `https://api.github.com/repos/${REPO}/releases/latest`;
@@ -35,7 +36,12 @@ async function check() {
   return latest;
 }
 
-/** Laster ned til Nedlastinger og åpner filen, slik at systemets installasjonsprogram tar over. */
+/** Kjører et program og svarer true hvis det avsluttet uten feil (false også hvis det ikke finnes eller brukeren avbrøt). */
+function kjor(cmd, args) {
+  return new Promise((res) => { const p = spawn(cmd, args, { stdio: 'ignore' }); p.on('error', () => res(false)); p.on('exit', (c) => res(c === 0)); });
+}
+
+/** Laster ned den nye versjonen, installerer den og starter programmet på nytt. Mac (.dmg) åpnes i stedet. */
 async function install(onProgress) {
   if (!latest) await check();
   if (!latest) return { upToDate: true };
@@ -61,6 +67,19 @@ async function install(onProgress) {
   if (total && got < total) { fs.rmSync(tmp, { force: true }); throw new Error('Nedlastingen ble avbrutt'); }
   fs.renameSync(tmp, target);
   onProgress?.(1);
+  // Installer på plass og start den nye versjonen, som vanlige programmer gjør. Mac (usignert .dmg) og avbrutt/feilet
+  // installasjon faller tilbake til å åpne fila.
+  if (process.platform === 'linux' && process.env.APPIMAGE && /\.AppImage$/i.test(target)) {
+    const gammel = process.env.APPIMAGE; const ny = gammel + '.ny';
+    fs.copyFileSync(target, ny); fs.chmodSync(ny, 0o755); fs.renameSync(ny, gammel);
+    app.relaunch({ execPath: gammel }); app.exit(0); return { file: target, how: 'installed' };
+  }
+  if (process.platform === 'linux' && /\.deb$/i.test(target) && (await kjor('pkexec', ['dpkg', '-i', target]))) {
+    app.relaunch(); app.exit(0); return { file: target, how: 'installed' };
+  }
+  if (process.platform === 'win32' && /\.exe$/i.test(target)) {
+    spawn(target, ['/S', '--force-run'], { detached: true, stdio: 'ignore' }).unref(); app.exit(0); return { file: target, how: 'installed' };
+  }
   if (/\.AppImage$/i.test(target)) {
     fs.chmodSync(target, 0o755);
     shell.showItemInFolder(target);
