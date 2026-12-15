@@ -1,6 +1,7 @@
 import { tl, plural, locale, LANGS, getLang, getLangPref, setLang, type Lang } from '../i18n';
 import { useEffect, useState } from 'react';
 import { BACKGROUNDS, imageFileToBg, type BgPref } from '../backgrounds';
+import { STILER, type Stil } from '../stiler';
 import {
   AlertTriangle, ArrowDownToLine, ArrowUpFromLine, CalendarDays, CheckCircle2, Info, Keyboard, Loader2, Palette, PenLine, Plus,
   RefreshCw, Shield, Trash2, UserRound, Workflow, Play, ImagePlus,
@@ -24,6 +25,8 @@ interface Props {
   onSigDefaults: (d: Record<string, string>) => void;
   themePref: ThemePref;
   onThemePref: (t: ThemePref) => void;
+  stil: Stil;
+  onStil: (s: Stil) => void;
   theme: Theme;
   bg: BgPref;
   onBg: (p: BgPref) => void;
@@ -276,6 +279,15 @@ export function SettingsView(p: Props) {
               <div className="seg-choice">
                 {([['dark', tl("Mørkt")], ['light', tl("Lyst")], ['system', tl("Følg systemet")]] as [ThemePref, string][]).map(([v, l]) => (
                   <button key={v} className={p.themePref === v ? 'on' : ''} onClick={() => p.onThemePref(v)}>{l}</button>
+                ))}
+              </div>
+              <label className="s-label">{tl('Stil')}</label>
+              <div className="stil-choices">
+                {STILER.map((x) => (
+                  <button key={x.id} className={`stil-choice ${p.stil === x.id ? 'on' : ''}`} onClick={() => p.onStil(x.id)}>
+                    <span className="stil-prove" style={{ background: x.flate, borderColor: x.kant }}><i style={{ background: x.farge }} /></span>
+                    <span><b>{tl(x.navn)}</b><small>{tl(x.om)}</small></span>
+                  </button>
                 ))}
               </div>
               <label className="s-label">{tl('Bakgrunn')}</label>

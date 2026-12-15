@@ -736,5 +736,16 @@
   "Den nye versjonen ligger i Nedlastinger. Start den derfra.": "The new version is in your Downloads folder. Start it from there.",
   "Filen er lastet ned til Nedlastinger. Dobbeltklikk den for å installere.": "The file was downloaded to Downloads. Double-click it to install.",
   "E-post, kalender og kontakter for Linux, Windows og Mac.": "Email, calendar and contacts for Linux, Windows and Mac.",
-  "Se etter oppdateringer": "Check for updates"
+  "Se etter oppdateringer": "Check for updates",
+  "Stil": "Style",
+  "Standard": "Standard",
+  "Stram": "Tight",
+  "Vidde": "Vidde",
+  "Grafitt": "Graphite",
+  "Skog": "Forest",
+  "Som Outlook, med myke hjørner og fargetonet bakgrunn": "Like Outlook, with soft corners and a tinted background",
+  "Samme farger, men tettere, små hjørner og ingen glass": "Same colours, but tighter, small corners and no glass",
+  "Som ViddePDF: varm papirbakgrunn og indigo": "Like ViddePDF: warm paper background and indigo",
+  "Nøytral grå med blå detaljer": "Neutral grey with blue accents",
+  "Rolig grønn": "Calm green"
 }

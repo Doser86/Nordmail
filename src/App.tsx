@@ -1,3 +1,4 @@
+import { STILER, type Stil } from './stiler';
 import { tl, plural, locale } from './i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -29,6 +30,9 @@ import { dueChoices, parseSearch, snoozeChoices } from './util';
 const store = {
   get<T>(k: string, d: T): T { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : d; } catch { return d; } },
   set(k: string, v: unknown) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ikke tilgjengelig */ } },
+};
+const loadStil = (): Stil => {
+  try { const v = localStorage.getItem('viddemail.stil'); return STILER.some((x) => x.id === v) ? (v as Stil) : 'standard'; } catch { return 'standard'; }
 };
 const loadThemePref = (): ThemePref => {
   try { const v = localStorage.getItem('nordmail.theme'); return v === 'light' || v === 'system' || v === 'dark' ? v : 'dark'; } catch { return 'dark'; }
@@ -62,6 +66,7 @@ export default function App() {
   const [bg, setBgState] = useState<BgPref>(loadBg);
   const setBg = (p: BgPref) => { setBgState(p); if (!saveBg(p)) setToast({ text: tl('Bildet er for stort til å lagres. Velg et mindre bilde.') }); };
   const bgImage = bgUrl(bg, theme);
+  const [stil, setStil] = useState<Stil>(loadStil);
 
   // ---------- Modus: ekte kontoer (skrivebordsappen) eller testdata ----------
   const [live, setLive] = useState<boolean>(!!nm);
@@ -192,6 +197,10 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem('nordmail.theme', themePref); } catch { /* */ }
   }, [theme, themePref]);
+  useEffect(() => {
+    document.documentElement.dataset.stil = stil;
+    try { localStorage.setItem('viddemail.stil', stil); } catch { /* */ }
+  }, [stil]);
   useEffect(() => {
     const mq = window.matchMedia?.('(prefers-color-scheme: light)');
     if (!mq) return;
@@ -1216,7 +1225,7 @@ export default function App() {
           )}
           {view === 'settings' && (
             <SettingsView live={!!srv} accounts={accounts} folders={folders} categories={categories} signatures={signatures} onSignatures={setSignatures} sigDefaults={sigDefaults} onSigDefaults={setSigDefaults}
-              themePref={themePref} onThemePref={setThemePref} theme={theme} bg={bg} onBg={setBg} shortcuts={SHORTCUTS} version={__APP_VERSION__} syncing={syncing}
+              themePref={themePref} onThemePref={setThemePref} stil={stil} onStil={(x) => { setStil(x); if (x !== 'standard' && bg.id !== 'eget') setBg({ ...bg, id: 'rolig' }); }} theme={theme} bg={bg} onBg={setBg} shortcuts={SHORTCUTS} version={__APP_VERSION__} syncing={syncing}
               onAddAccount={() => setWizard(true)} onAccountsChanged={() => loadAll()} onUpdateAccount={updateAccount} onCheckUpdate={checkUpdate} toast={(text) => setToast({ text, ms: 8000 })} />
           )}
           {view === 'contacts' && (
