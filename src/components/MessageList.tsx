@@ -23,16 +23,20 @@ interface Props {
   onDelete: (id: string) => void;
   onSelectAll: () => void;
   emptyHint?: string;
+  /** Tabell-oppsettet: én tett linje per e-post med kolonnene Fra, Emne og Dato. */
+  tett?: boolean;
 }
 
 // Lista tegner bare radene som synes (virtualisert), så den er like rask med 50 000 meldinger som med 50.
 const ROW_H = 76;   // .row: 72px høy + 2px marg over og under
+const TETT_H = 32;  // .row.tett: én linje, ingen marg
 const GROUP_H = 32; // .group
 const OVERSCAN = 8;
 
 type Item = { kind: 'group'; key: string; label: string; count: number; closed: boolean } | { kind: 'row'; m: Message };
 
 export function MessageList(p: Props) {
+  const rowH = p.tett ? TETT_H : ROW_H;
   const [closed, setClosed] = useState<Record<string, boolean>>({});
   const groups = useMemo(() => groupMessages(p.messages), [p.messages]);
   const multi = p.selectedIds.size > 1;
@@ -44,10 +48,10 @@ export function MessageList(p: Props) {
     const items: Item[] = []; const tops: number[] = []; let y = 0;
     for (const g of groups) {
       items.push({ kind: 'group', key: g.key, label: g.label, count: g.items.length, closed: !!closed[g.key] }); tops.push(y); y += GROUP_H;
-      if (!closed[g.key]) for (const m of g.items) { items.push({ kind: 'row', m }); tops.push(y); y += ROW_H; }
+      if (!closed[g.key]) for (const m of g.items) { items.push({ kind: 'row', m }); tops.push(y); y += rowH; }
     }
     return { items, tops, total: y };
-  }, [groups, closed]);
+  }, [groups, closed, rowH]);
 
   useEffect(() => {
     const el = body.current; if (!el) return;
@@ -65,12 +69,12 @@ export function MessageList(p: Props) {
     if (i < 0) return;
     const y = tops[i];
     if (y < el.scrollTop) el.scrollTop = y - GROUP_H;
-    else if (y + ROW_H > el.scrollTop + el.clientHeight) el.scrollTop = y + ROW_H - el.clientHeight + 8;
+    else if (y + rowH > el.scrollTop + el.clientHeight) el.scrollTop = y + rowH - el.clientHeight + 8;
   }, [p.primaryId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Binærsøk etter første synlige element
   let lo = 0, hi = items.length;
-  while (lo < hi) { const mid = (lo + hi) >> 1; if (tops[mid] + (items[mid].kind === 'row' ? ROW_H : GROUP_H) < scroll.top) lo = mid + 1; else hi = mid; }
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (tops[mid] + (items[mid].kind === 'row' ? rowH : GROUP_H) < scroll.top) lo = mid + 1; else hi = mid; }
   const first = Math.max(0, lo - OVERSCAN);
   let last = lo; while (last < items.length && tops[last] < scroll.top + scroll.h) last++;
   last = Math.min(items.length, last + OVERSCAN);
@@ -84,7 +88,7 @@ export function MessageList(p: Props) {
   );
 
   return (
-    <section className="pane list" style={{ width: '100%' }}>
+    <section className={`pane list ${p.tett ? 'tett' : ''}`} style={{ width: '100%' }}>
       <div className="list-head">
         <h2>{p.title}</h2>
         <span className="list-count">{p.messages.length}</span>
@@ -95,6 +99,7 @@ export function MessageList(p: Props) {
         {chip('attachments', tl("Med vedlegg"), Paperclip)}
         {p.messages.length > 0 && <button className="chip ghost" onClick={p.onSelectAll} title="Ctrl+A">{tl("Velg alle")}</button>}
       </div>
+      {p.tett && <div className="list-cols"><span /><span>{tl('Fra')}</span><span>{tl('Emne')}</span><span /><span>{tl('Dato')}</span></div>}
       <div className="list-body" role="listbox" aria-multiselectable="true" ref={body}>
         {groups.length === 0 && (
           <div className="empty" style={{ height: '100%' }}>
@@ -114,7 +119,7 @@ export function MessageList(p: Props) {
               const m = it.m;
               const sel = p.selectedIds.has(m.id);
               return (
-                <Row key={m.id} m={m} top={top} sel={sel} multi={multi} primary={p.primaryId === m.id}
+                <Row key={m.id} m={m} top={top} tett={!!p.tett} sel={sel} multi={multi} primary={p.primaryId === m.id}
                   acc={accById.get(m.accountId)} showAccount={p.showAccount}
                   cats={(m.categories ?? []).map((id) => catById.get(id)).filter(Boolean) as Category[]}
                   selectedIds={p.selectedIds} onRowClick={p.onRowClick} onCheck={p.onCheck} onContext={p.onContext} onToggle={p.onToggle} onDelete={p.onDelete} />
@@ -128,18 +133,18 @@ export function MessageList(p: Props) {
 }
 
 interface RowProps {
-  m: Message; top: number; sel: boolean; multi: boolean; primary: boolean; acc?: Account; showAccount: boolean; cats: Category[]; selectedIds: Set<string>;
+  m: Message; top: number; tett: boolean; sel: boolean; multi: boolean; primary: boolean; acc?: Account; showAccount: boolean; cats: Category[]; selectedIds: Set<string>;
   onRowClick: Props['onRowClick']; onCheck: Props['onCheck']; onContext: Props['onContext']; onToggle: Props['onToggle']; onDelete: Props['onDelete'];
 }
 
-const Row = memo(function Row({ m, top, sel, multi, primary, acc, showAccount, cats, selectedIds, onRowClick, onCheck, onContext, onToggle, onDelete }: RowProps) {
+const Row = memo(function Row({ m, top, tett, sel, multi, primary, acc, showAccount, cats, selectedIds, onRowClick, onCheck, onContext, onToggle, onDelete }: RowProps) {
   const due = m.flagged && m.flagDue ? dueText(m.flagDue) : null;
   return (
     <div
       role="option"
       aria-selected={sel}
       style={{ top }}
-      className={`row ${m.unread ? 'unread' : ''} ${sel ? 'selected' : ''} ${multi && sel ? 'multi' : ''} ${primary ? 'primary' : ''}`}
+      className={`row ${tett ? 'tett' : ''} ${m.unread ? 'unread' : ''} ${sel ? 'selected' : ''} ${multi && sel ? 'multi' : ''} ${primary ? 'primary' : ''}`}
       onClick={(e) => onRowClick(m.id, e)}
       onContextMenu={(e) => { e.preventDefault(); onContext(m.id, e); }}
       draggable

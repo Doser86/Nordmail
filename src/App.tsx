@@ -1,10 +1,12 @@
-import { STILER, type Stil } from './stiler';
+import { STILER, OPPSETT, type Stil, type Oppsett } from './stiler';
 import { tl, plural, locale } from './i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlarmClock, Archive, Bell, CalendarDays, CheckCircle2, Copy, Eye, Download, ExternalLink, FilePlus2, Flag, FlagOff, FolderInput, FolderPlus,
   Forward, HelpCircle, Mail, MailOpen, Moon, Pencil, Pin, PinOff, RefreshCw, Reply, ReplyAll, Search, Settings, Sun, Tag,
   Trash2, UserPlus, Users, Workflow, Ban, Code2, Eraser, Loader2, FileDown, FileUp, Plus, Building2, ArrowUp, ArrowDown, EyeOff, Palette, Share2,
+  ArrowLeft,
+  FolderOpen,
 } from 'lucide-react';
 import * as data from './data/mock';
 import logo from './assets/nordmail-icon.svg';
@@ -30,6 +32,9 @@ import { dueChoices, parseSearch, snoozeChoices } from './util';
 const store = {
   get<T>(k: string, d: T): T { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : d; } catch { return d; } },
   set(k: string, v: unknown) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ikke tilgjengelig */ } },
+};
+const loadOppsett = (): Oppsett => {
+  try { const v = localStorage.getItem('viddemail.oppsett'); return OPPSETT.some((x) => x.id === v) ? (v as Oppsett) : 'klassisk'; } catch { return 'klassisk'; }
 };
 const loadStil = (): Stil => {
   try { const v = localStorage.getItem('viddemail.stil'); return STILER.some((x) => x.id === v) ? (v as Stil) : 'standard'; } catch { return 'standard'; }
@@ -67,6 +72,9 @@ export default function App() {
   const setBg = (p: BgPref) => { setBgState(p); if (!saveBg(p)) setToast({ text: tl('Bildet er for stort til å lagres. Velg et mindre bilde.') }); };
   const bgImage = bgUrl(bg, theme);
   const [stil, setStil] = useState<Stil>(loadStil);
+  const [oppsett, setOppsett] = useState<Oppsett>(loadOppsett);
+  const [lesApen, setLesApen] = useState(false);
+  const [fokusMapper, setFokusMapper] = useState(false);
 
   // ---------- Modus: ekte kontoer (skrivebordsappen) eller testdata ----------
   const [live, setLive] = useState<boolean>(!!nm);
@@ -201,6 +209,9 @@ export default function App() {
     document.documentElement.dataset.stil = stil;
     try { localStorage.setItem('viddemail.stil', stil); } catch { /* */ }
   }, [stil]);
+  useEffect(() => {
+    try { localStorage.setItem('viddemail.oppsett', oppsett); } catch { /* */ }
+  }, [oppsett]);
   useEffect(() => {
     const mq = window.matchMedia?.('(prefers-color-scheme: light)');
     if (!mq) return;
@@ -1098,6 +1109,70 @@ export default function App() {
     return <div className="boot"><img src={logo} alt="" width={64} height={64} /><Loader2 size={20} className="spin" /></div>;
   }
 
+  // De tre delene av e-postvisningen. Oppsettet (Innstillinger → Utseende) bestemmer bare hvor de står.
+  const mappeDel = (
+    <FolderPane
+      accounts={accounts} folders={folders} messages={messages} selected={folderId} syncing={syncing}
+      onSelect={(id) => { setFolderId(id); clearSel(); setSearch(''); setLesApen(false); setFokusMapper(false); }}
+      onDropMessages={(mids, fid) => moveTo(mids, fid)}
+      onCompose={() => openCompose('new')}
+      onFolderContext={folderMenu}
+      onAccountContext={accountMenu}
+      onGroupContext={groupMenu}
+      onMoveAccount={moveAccount}
+      onMoveGroup={moveGroup}
+    />
+  );
+  const listeDel = (
+    <MessageList
+      title={folderTitle} messages={visible} accounts={accounts} categories={categories} showAccount={showAccount}
+      selectedIds={selectedIds} primaryId={primaryId} filters={filters} onToggleFilter={toggleFilter}
+      onRowClick={(id, e) => { onRowClick(id, e); if (!e.ctrlKey && !e.metaKey && !e.shiftKey) setLesApen(true); }} tett={oppsett === 'tabell'} onCheck={onCheck} onContext={messageMenu}
+      onToggle={(id, f) => (f === 'flagged' ? toggleFlag([id]) : f === 'unread' ? setRead([id], !!messages.find((m) => m.id === id)?.unread) : setPinned([id], !messages.find((m) => m.id === id)?.pinned))}
+      onDelete={(id) => del([id])} onSelectAll={selectAll}
+      emptyHint={srv && syncing.size ? tl("Henter e-post …") : undefined}
+    />
+  );
+  const leseDel = (
+    <ReadingPane
+      invite={selected ? bodies[selected.id]?.invite : null}
+      inviteResponse={selected ? bodies[selected.id]?.inviteResponse : null}
+      inviteBusy={selected ? !!bodies[selected.id]?.responding : false}
+      myEmail={selected ? accountOf(selected.accountId).email : undefined}
+      onRespond={(r) => respondInvite(selected!.id, r)}
+      message={selected}
+      account={selected ? accountOf(selected.accountId) : null}
+      categories={categories}
+      multiCount={selectedIds.size}
+      bodyHtml={body?.html ?? ''}
+      bodyLoading={!!body?.loading}
+      bodyError={body?.error}
+      onUnsubscribe={() => selected && unsubscribe(selected)}
+      onReply={(mode) => openCompose(mode)}
+      onToggle={(f) => selected && (f === 'flagged' ? toggleFlag([selected.id]) : f === 'unread' ? setRead([selected.id], selected.unread) : setPinned([selected.id], !selected.pinned))}
+      onArchive={() => archive(ids)}
+      onDelete={() => del(ids)}
+      onMenu={readerMenu}
+      onCompleteFlag={() => selected && clearFlag([selected.id], true)}
+      onOpenAttachment={(i) => selected && openPreview(selected.attachments, i)}
+      onAttachmentContext={(i, e) => selected && attachmentMenu(selected.attachments, i, e)}
+      onAttachmentHover={(i) => { if (selected && srv) resolveAttachment(selected.attachments[i]).catch(() => {}); }}
+      onAttachmentDrag={(i, e) => {
+        const a = selected?.attachments[i];
+        const f = a && a.messageId !== undefined && attFiles.current[`${a.messageId}:${a.index}`]?.file;
+        if (f && nm?.startDrag) { e.preventDefault(); nm.startDrag(f); }
+      }}
+      onBulk={(a) => {
+        if (a === 'read') setRead(ids, true);
+        else if (a === 'unread') setRead(ids, false);
+        else if (a === 'flag') { patch(ids, { flagged: true }); srv?.mail.setFlags(ids, { flagged: true }).catch(err); }
+        else if (a === 'archive') archive(ids);
+        else del(ids);
+      }}
+      onClearSelection={() => setSelectedIds(new Set(primaryId ? [primaryId] : []))}
+      onFindFrom={findFrom}
+    />
+  );
   return (
     <div className={`app ${bgImage ? 'has-bg' : ''}`} style={bgImage ? ({ '--app-bg': `url("${bgImage}")`, '--bg-dim': bg.dim / 100 } as React.CSSProperties) : undefined}>
       <aside className="rail">
@@ -1148,71 +1223,44 @@ export default function App() {
               </div>
             </section>
           )}
-          {view === 'mail' && !noAccounts && (
+          {view === 'mail' && !noAccounts && oppsett === 'klassisk' && (
             <>
-              <div style={{ width: widths.folders, flex: 'none', display: 'flex', minHeight: 0 }}>
-                <FolderPane
-                  accounts={accounts} folders={folders} messages={messages} selected={folderId} syncing={syncing}
-                  onSelect={(id) => { setFolderId(id); clearSel(); setSearch(''); }}
-                  onDropMessages={(mids, fid) => moveTo(mids, fid)}
-                  onCompose={() => openCompose('new')}
-                  onFolderContext={folderMenu}
-                  onAccountContext={accountMenu}
-                  onGroupContext={groupMenu}
-                  onMoveAccount={moveAccount}
-                  onMoveGroup={moveGroup}
-                />
-              </div>
+              <div style={{ width: widths.folders, flex: 'none', display: 'flex', minHeight: 0 }}>{mappeDel}</div>
               {splitter('folders', 200, 420)}
-              <div style={{ width: widths.list, flex: 'none', display: 'flex', minHeight: 0 }}>
-                <MessageList
-                  title={folderTitle} messages={visible} accounts={accounts} categories={categories} showAccount={showAccount}
-                  selectedIds={selectedIds} primaryId={primaryId} filters={filters} onToggleFilter={toggleFilter}
-                  onRowClick={onRowClick} onCheck={onCheck} onContext={messageMenu}
-                  onToggle={(id, f) => (f === 'flagged' ? toggleFlag([id]) : f === 'unread' ? setRead([id], !!messages.find((m) => m.id === id)?.unread) : setPinned([id], !messages.find((m) => m.id === id)?.pinned))}
-                  onDelete={(id) => del([id])} onSelectAll={selectAll}
-                  emptyHint={srv && syncing.size ? tl("Henter e-post …") : undefined}
-                />
-              </div>
+              <div style={{ width: widths.list, flex: 'none', display: 'flex', minHeight: 0 }}>{listeDel}</div>
               {splitter('list', 320, 720)}
-              <ReadingPane
-                invite={selected ? bodies[selected.id]?.invite : null}
-                inviteResponse={selected ? bodies[selected.id]?.inviteResponse : null}
-                inviteBusy={selected ? !!bodies[selected.id]?.responding : false}
-                myEmail={selected ? accountOf(selected.accountId).email : undefined}
-                onRespond={(r) => respondInvite(selected!.id, r)}
-                message={selected}
-                account={selected ? accountOf(selected.accountId) : null}
-                categories={categories}
-                multiCount={selectedIds.size}
-                bodyHtml={body?.html ?? ''}
-                bodyLoading={!!body?.loading}
-                bodyError={body?.error}
-                onUnsubscribe={() => selected && unsubscribe(selected)}
-                onReply={(mode) => openCompose(mode)}
-                onToggle={(f) => selected && (f === 'flagged' ? toggleFlag([selected.id]) : f === 'unread' ? setRead([selected.id], selected.unread) : setPinned([selected.id], !selected.pinned))}
-                onArchive={() => archive(ids)}
-                onDelete={() => del(ids)}
-                onMenu={readerMenu}
-                onCompleteFlag={() => selected && clearFlag([selected.id], true)}
-                onOpenAttachment={(i) => selected && openPreview(selected.attachments, i)}
-                onAttachmentContext={(i, e) => selected && attachmentMenu(selected.attachments, i, e)}
-                onAttachmentHover={(i) => { if (selected && srv) resolveAttachment(selected.attachments[i]).catch(() => {}); }}
-                onAttachmentDrag={(i, e) => {
-                  const a = selected?.attachments[i];
-                  const f = a && a.messageId !== undefined && attFiles.current[`${a.messageId}:${a.index}`]?.file;
-                  if (f && nm?.startDrag) { e.preventDefault(); nm.startDrag(f); }
-                }}
-                onBulk={(a) => {
-                  if (a === 'read') setRead(ids, true);
-                  else if (a === 'unread') setRead(ids, false);
-                  else if (a === 'flag') { patch(ids, { flagged: true }); srv?.mail.setFlags(ids, { flagged: true }).catch(err); }
-                  else if (a === 'archive') archive(ids);
-                  else del(ids);
-                }}
-                onClearSelection={() => setSelectedIds(new Set(primaryId ? [primaryId] : []))}
-                onFindFrom={findFrom}
-              />
+              {leseDel}
+            </>
+          )}
+          {view === 'mail' && !noAccounts && oppsett === 'tabell' && (
+            <>
+              <div style={{ width: widths.folders, flex: 'none', display: 'flex', minHeight: 0 }}>{mappeDel}</div>
+              {splitter('folders', 200, 420)}
+              <div className="oppsett-stabel">
+                <div className="oppsett-tabell-liste">{listeDel}</div>
+                {leseDel}
+              </div>
+            </>
+          )}
+          {view === 'mail' && !noAccounts && oppsett === 'enkolonne' && (
+            <>
+              <div style={{ width: widths.folders, flex: 'none', display: 'flex', minHeight: 0 }}>{mappeDel}</div>
+              {splitter('folders', 200, 420)}
+              {lesApen && selected ? (
+                <div className="oppsett-stabel">
+                  <button className="oppsett-tilbake" onClick={() => setLesApen(false)}><ArrowLeft size={16} /> {tl('Tilbake til listen')}</button>
+                  {leseDel}
+                </div>
+              ) : <div style={{ flex: 1, minWidth: 0, display: 'flex', minHeight: 0 }}>{listeDel}</div>}
+            </>
+          )}
+          {view === 'mail' && !noAccounts && oppsett === 'fokus' && (
+            <>
+              <button className={`oppsett-mapper-knapp ${fokusMapper ? 'on' : ''}`} title={tl('Mapper')} onClick={() => setFokusMapper((x) => !x)}><FolderOpen size={18} /></button>
+              {fokusMapper && <div className="oppsett-mapper-lag">{mappeDel}</div>}
+              <div style={{ width: 360, flex: 'none', display: 'flex', minHeight: 0 }}>{listeDel}</div>
+              <div style={{ width: 10, flex: 'none' }} />
+              {leseDel}
             </>
           )}
           {view === 'calendar' && (
@@ -1225,7 +1273,7 @@ export default function App() {
           )}
           {view === 'settings' && (
             <SettingsView live={!!srv} accounts={accounts} folders={folders} categories={categories} signatures={signatures} onSignatures={setSignatures} sigDefaults={sigDefaults} onSigDefaults={setSigDefaults}
-              themePref={themePref} onThemePref={setThemePref} stil={stil} onStil={(x) => { setStil(x); if (x !== 'standard' && bg.id !== 'eget') setBg({ ...bg, id: 'rolig' }); }} theme={theme} bg={bg} onBg={setBg} shortcuts={SHORTCUTS} version={__APP_VERSION__} syncing={syncing}
+              themePref={themePref} onThemePref={setThemePref} oppsett={oppsett} onOppsett={setOppsett} stil={stil} onStil={(x) => { setStil(x); if (x !== 'standard' && bg.id !== 'eget') setBg({ ...bg, id: 'rolig' }); }} theme={theme} bg={bg} onBg={setBg} shortcuts={SHORTCUTS} version={__APP_VERSION__} syncing={syncing}
               onAddAccount={() => setWizard(true)} onAccountsChanged={() => loadAll()} onUpdateAccount={updateAccount} onCheckUpdate={checkUpdate} toast={(text) => setToast({ text, ms: 8000 })} />
           )}
           {view === 'contacts' && (

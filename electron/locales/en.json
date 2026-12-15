@@ -747,5 +747,17 @@
   "Samme farger, men tettere, små hjørner og ingen glass": "Same colours, but tighter, small corners and no glass",
   "Som ViddePDF: varm papirbakgrunn og indigo": "Like ViddePDF: warm paper background and indigo",
   "Nøytral grå med blå detaljer": "Neutral grey with blue accents",
-  "Rolig grønn": "Calm green"
+  "Rolig grønn": "Calm green",
+  "Oppsett": "Layout",
+  "Klassisk": "Classic",
+  "Tabell": "Table",
+  "Én kolonne": "Single column",
+  "Fokus": "Focus",
+  "Mapper, liste og lesefelt ved siden av hverandre": "Folders, list and reading pane side by side",
+  "Tett liste med kolonner, lesefeltet under": "Compact list with columns, reading pane below",
+  "Listen i full bredde, e-posten åpnes over hele visningen": "Full-width list, messages open across the whole view",
+  "Mappene bak en knapp, bredt lesefelt": "Folders behind a button, wide reading pane",
+  "Tilbake til listen": "Back to the list",
+  "Mapper": "Folders",
+  "Dato": "Date"
 }

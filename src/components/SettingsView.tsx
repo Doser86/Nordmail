@@ -1,7 +1,7 @@
 import { tl, plural, locale, LANGS, getLang, getLangPref, setLang, type Lang } from '../i18n';
 import { useEffect, useState } from 'react';
 import { BACKGROUNDS, imageFileToBg, type BgPref } from '../backgrounds';
-import { STILER, type Stil } from '../stiler';
+import { STILER, OPPSETT, type Stil, type Oppsett } from '../stiler';
 import {
   AlertTriangle, ArrowDownToLine, ArrowUpFromLine, CalendarDays, CheckCircle2, Info, Keyboard, Loader2, Palette, PenLine, Plus,
   RefreshCw, Shield, Trash2, UserRound, Workflow, Play, ImagePlus,
@@ -25,6 +25,8 @@ interface Props {
   onSigDefaults: (d: Record<string, string>) => void;
   themePref: ThemePref;
   onThemePref: (t: ThemePref) => void;
+  oppsett: Oppsett;
+  onOppsett: (o: Oppsett) => void;
   stil: Stil;
   onStil: (s: Stil) => void;
   theme: Theme;
@@ -279,6 +281,15 @@ export function SettingsView(p: Props) {
               <div className="seg-choice">
                 {([['dark', tl("Mørkt")], ['light', tl("Lyst")], ['system', tl("Følg systemet")]] as [ThemePref, string][]).map(([v, l]) => (
                   <button key={v} className={p.themePref === v ? 'on' : ''} onClick={() => p.onThemePref(v)}>{l}</button>
+                ))}
+              </div>
+              <label className="s-label">{tl('Oppsett')}</label>
+              <div className="stil-choices">
+                {OPPSETT.map((x) => (
+                  <button key={x.id} className={`stil-choice ${p.oppsett === x.id ? 'on' : ''}`} onClick={() => p.onOppsett(x.id)}>
+                    <span className={`oppsett-prove ${x.id}`}><i /><i /><i /></span>
+                    <span><b>{tl(x.navn)}</b><small>{tl(x.om)}</small></span>
+                  </button>
                 ))}
               </div>
               <label className="s-label">{tl('Stil')}</label>

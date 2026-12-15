@@ -791,3 +791,39 @@ body.moving-account, body.moving-account * { cursor: grabbing !important; user-s
 }
 [data-stil='stram'] .app.has-bg .pane, [data-stil='vidde'] .app.has-bg .pane, [data-stil='grafitt'] .app.has-bg .pane, [data-stil='skog'] .app.has-bg .pane { background: var(--surface); }
 :is([data-stil='stram'], [data-stil='vidde'], [data-stil='grafitt'], [data-stil='skog']) .compose-btn { background: var(--accent-strong); box-shadow: none; }
+
+/* ---------- Oppsett (Innstillinger → Utseende → Oppsett) ---------- */
+.oppsett-prove { flex: 0 0 34px; height: 26px; border: 1px solid var(--border); border-radius: 3px; display: grid; gap: 2px; padding: 3px; background: var(--surface-2); }
+.oppsett-prove i { background: var(--accent-soft); border-radius: 1px; }
+.oppsett-prove.klassisk { grid-template-columns: 1fr 2fr 3fr; }
+.oppsett-prove.tabell { grid-template-columns: 1fr 4fr; grid-template-rows: 1fr 1fr; }
+.oppsett-prove.tabell i:first-child { grid-row: span 2; }
+.oppsett-prove.enkolonne { grid-template-columns: 1fr 5fr; }
+.oppsett-prove.enkolonne i:last-child { display: none; }
+.oppsett-prove.fokus { grid-template-columns: 4px 2fr 4fr; }
+.oppsett-prove i:nth-child(2) { background: var(--accent); opacity: .45; }
+
+.oppsett-stabel { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.oppsett-stabel > .reader { flex: 1; min-height: 0; }
+.oppsett-tabell-liste { flex: 0 0 42%; min-height: 160px; display: flex; }
+.oppsett-tilbake { align-self: flex-start; display: flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text-2); }
+.oppsett-tilbake:hover { background: var(--surface-hover); color: var(--text); }
+.oppsett-mapper-knapp { flex: none; width: 36px; margin-right: 10px; display: grid; place-items: start center; padding-top: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text-2); }
+.oppsett-mapper-knapp:hover, .oppsett-mapper-knapp.on { color: var(--accent); background: var(--accent-soft); }
+.content.mail { position: relative; }
+.oppsett-mapper-lag { position: absolute; z-index: 15; left: 62px; top: 0; bottom: 16px; width: 290px; display: flex; box-shadow: var(--shadow); border-radius: var(--radius); }
+.oppsett-mapper-lag > * { flex: 1; background: var(--surface-2); }
+
+/* Tabell: én linje per e-post med kolonner */
+.list.tett .list-cols, .row.tett { display: grid; grid-template-columns: 22px minmax(120px, 220px) 1fr auto 92px; gap: 0 10px; align-items: center; }
+.list.tett .list-cols { padding: 4px 12px 4px 12px; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--text-3); font-weight: 600; }
+.list.tett .list-cols span:last-child { text-align: right; }
+.row.tett { height: 32px; padding: 0 12px; margin: 0; border-radius: 0; border-bottom: 1px solid var(--border); grid-template-areas: "a f s i t"; }
+.row.tett .av { grid-row: auto; grid-area: a; width: 20px; height: 20px; font-size: 9.5px; }
+.row.tett .from { grid-area: f; }
+.row.tett .subj { grid-area: s; }
+.row.tett > .meta:nth-child(3) { grid-area: i; }
+.row.tett > .meta:nth-child(5) { grid-area: t; }
+.row.tett .prev { display: none; }
+.row.tett .acts { top: 3px; }
+.row.tett.selected { box-shadow: inset 3px 0 0 var(--accent-strong); }
