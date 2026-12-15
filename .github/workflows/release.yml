@@ -25,7 +25,7 @@ jobs:
           - os: windows-latest
             args: --win nsis
             files: release/*.exe
-          - os: macos-latest
+          - os: macos-15-intel
             args: --mac dmg
             files: release/*.dmg
     runs-on: ${{ matrix.os }}
