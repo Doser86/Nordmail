@@ -1,3 +1,4 @@
+import { useMeny } from './meny';
 import { STILER, OPPSETT, type Stil, type Oppsett } from './stiler';
 import { tl, plural, locale } from './i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -1104,6 +1105,14 @@ export default function App() {
   const noAccounts = live && ready && accounts.length === 0;
   const calColor = (e: CalendarEvent) => (e.calendarId ? calendars.find((c) => c.id === e.calendarId)?.color : undefined) ?? accountOf(e.accountId).color;
   const body = selected ? (srv ? bodies[selected.id] : { html: selected.body }) : undefined;
+
+  const menyEn = ids.length === 1 ? messages.find((m) => m.id === ids[0]) ?? null : null;
+  useMeny({
+    ny: () => { setView('mail'); openCompose('new'); }, svar: !!menyEn && (() => openCompose('reply', menyEn)), svarAlle: !!menyEn && (() => openCompose('replyAll', menyEn)),
+    videresend: !!menyEn && (() => openCompose('forward', menyEn)), synk: !!srv && (() => { srv.mail.sync().catch(err); }),
+    importer: () => setView('settings'), innstillinger: () => setView('settings'), sok: () => { setView('mail'); setTimeout(() => searchRef.current?.focus(), 0); },
+    epost: () => setView('mail'), kalender: () => setView('calendar'), kontakter: () => setView('contacts'), hurtigtaster: () => setHelp(true),
+  });
 
   if (!ready) {
     return <div className="boot"><img src={logo} alt="" width={64} height={64} /><Loader2 size={20} className="spin" /></div>;

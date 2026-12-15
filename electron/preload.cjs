@@ -34,3 +34,7 @@ api.startDrag = (file) => ipcRenderer.send('nm:drag', file);
 api.pathForFile = (file) => { try { return webUtils.getPathForFile(file); } catch { return ''; } };
 
 contextBridge.exposeInMainWorld('nordmail', api);
+contextBridge.exposeInMainWorld('viddeMeny', {
+  status: (s) => ipcRenderer.send('meny.status', s),
+  onKommando: (cb) => ipcRenderer.on('meny', (_e, id) => cb(id)),
+});

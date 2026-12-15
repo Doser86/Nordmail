@@ -3,6 +3,7 @@
 // All kontakt med e-postservere skjer her i hovedprosessen, via backend/-modulene.
 const { tl } = require('./i18n.cjs');
 const { app, BrowserWindow, protocol, net, shell, Menu, clipboard, ipcMain, dialog, Notification, Tray, nativeImage } = require('electron');
+const { settOppMeny } = require('./meny.cjs');
 const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
@@ -461,10 +462,21 @@ app.whenReady().then(() => {
     if (!file.startsWith(DIST)) return new Response(tl('Ikke tillatt'), { status: 403 });
     return net.fetch(pathToFileURL(file).toString());
   });
-  // Mac trenger en programmeny for at ⌘C/⌘V/⌘Q skal virke; Windows og Linux klarer seg uten
-  Menu.setApplicationMenu(process.platform === 'darwin'
-    ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }])
-    : null);
+  // Ctrl+Q merker som lest og Ctrl+F videresender i ViddeMail, så Avslutt har ingen snarvei og Søk viser Ctrl+E
+  settOppMeny({
+    navn: 'ViddeMail', nettside: 'https://github.com/Doser86/ViddeMail', oppdater: require('./updater.cjs'),
+    visOppdatering: (u) => send('update', u), avslutt: () => { quitting = true; app.quit(); }, avsluttTast: null, sokTast: 'CmdOrCtrl+E', bareVisTaster: true,
+    fil: [{ id: 'ny', tekst: 'Ny e-post', tast: 'CmdOrCtrl+N' }, '-', { id: 'svar', tekst: 'Svar', tast: 'CmdOrCtrl+R' }, { id: 'svarAlle', tekst: 'Svar alle', tast: 'Shift+CmdOrCtrl+R' },
+      { id: 'videresend', tekst: 'Videresend', tast: 'CmdOrCtrl+F' }, '-', { id: 'synk', tekst: 'Synkroniser alle kontoer', tast: 'F5' }, '-',
+      { id: 'importer', tekst: 'Importer og eksporter e-post …' }, { id: 'innstillinger', tekst: 'Innstillinger', tast: 'CmdOrCtrl+,' }],
+    vis: [{ id: 'epost', tekst: 'E-post' }, { id: 'kalender', tekst: 'Kalender' }, { id: 'kontakter', tekst: 'Kontakter' }],
+    hjelp: [{ id: 'hurtigtaster', tekst: 'Hurtigtaster', tast: '?' }],
+    ord: {
+      'Ny e-post': { en: 'New email' }, Svar: { en: 'Reply' }, 'Svar alle': { en: 'Reply all' }, Videresend: { en: 'Forward' },
+      'Synkroniser alle kontoer': { en: 'Sync all accounts' }, 'Importer og eksporter e-post …': { en: 'Import and export email …' }, Innstillinger: { en: 'Settings' },
+      'E-post': { en: 'Mail' }, Kalender: { en: 'Calendar' }, Kontakter: { en: 'Contacts' }, Hurtigtaster: { en: 'Keyboard shortcuts' },
+    },
+  });
   try { loadBackend(); registerIpc(); } catch (e) { console.error(tl('Kunne ikke starte motoren:'), e); }
   createWindow();
   setupTray();
