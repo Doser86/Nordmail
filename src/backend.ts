@@ -72,7 +72,7 @@ export interface ViddeMailApi {
   };
   dav: { test: Fn<[string, string, string], { caldav: number | string; carddav: number | string }>; configure: Fn<[string, { url: string; user: string; password?: string }], boolean>; sync: Fn<[string], boolean> };
   calendar: {
-    list: Fn<[], LiveCalendar[]>; events: Fn<[], LiveEvent[]>; create: Fn<[string, NewEvent], string>; delete: Fn<[string], void>;
+    list: Fn<[], LiveCalendar[]>; events: Fn<[], LiveEvent[]>; create: Fn<[string, NewEvent], string>; delete: Fn<[string], void>; update: Fn<[string, NewEvent], boolean>; respond: Fn<[string, 'accepted' | 'tentative' | 'declined'], boolean>;
     status: Fn<[], { id: string; status: string | null }[]>; sync: Fn<[string?], boolean>; setLocal: Fn<[string, { visible?: boolean; color?: string | null }], boolean>;
     shares: Fn<[string], CalendarShare[]>; share: Fn<[string, string, string], CalendarShare[]>; unshare: Fn<[string, string], CalendarShare[]>;
   };

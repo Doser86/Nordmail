@@ -74,6 +74,22 @@ async function createEvent(calendarId, e) {
   return cal.provider === 'graph' ? graph.createEvent(calendarId, e) : dav.createEvent(calendarId, e);
 }
 
+function hendelse(eventId) {
+  const ev = db.get().prepare('SELECT * FROM events WHERE id = ?').get(eventId);
+  if (!ev) throw new Error(tl('Avtalen finnes ikke lenger'));
+  return { ev, cal: calRow(ev.calendar_id) };
+}
+async function updateEvent(eventId, e) {
+  const { cal } = hendelse(eventId);
+  if (cal.provider === 'graph') throw new Error(tl('Avtaler i Microsoft-kalenderen endres foreløpig i Outlook'));
+  return dav.updateEvent(eventId, e);
+}
+async function respondEvent(eventId, response) {
+  const { ev, cal } = hendelse(eventId);
+  if (cal.provider === 'graph') { await graph.respond(ev.account_id, ev.ical_uid, response); await graph.syncCalendars(ev.account_id); return true; }
+  return dav.respondEvent(eventId, response);
+}
+
 async function deleteEvent(eventId) {
   const ev = db.get().prepare('SELECT * FROM events WHERE id = ?').get(eventId);
   if (!ev) return;
@@ -93,4 +109,4 @@ function setLocal(calendarId, p) {
   return true;
 }
 
-module.exports = { sync, providerOf, createEvent, deleteEvent, listShares, share, unshare, setLocal, autodiscover };
+module.exports = { sync, providerOf, createEvent, updateEvent, respondEvent, deleteEvent, listShares, share, unshare, setLocal, autodiscover };

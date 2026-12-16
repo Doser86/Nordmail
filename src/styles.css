@@ -668,6 +668,10 @@ body.moving-account, body.moving-account * { cursor: grabbing !important; user-s
 .ev-pop-desc { margin: 0; font-size: 13px; color: var(--text-2); white-space: pre-wrap; max-height: 120px; overflow: auto; }
 .ev-pop-foot { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--border); padding-top: 10px; }
 .ev-pop-foot small { color: var(--text-3); }
+.ev-pop-join { display: flex; gap: 8px; align-items: center; }
+.ev-pop-join .join-btn { flex: 1; }
+.ev-pop-svar { display: flex; gap: 6px; }
+.ev-pop-svar .s-btn { flex: 1; justify-content: center; }
 .s-btn.danger { color: var(--danger); }
 
 /* skjema og deling */

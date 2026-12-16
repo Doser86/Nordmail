@@ -118,7 +118,7 @@ export default function App() {
   const [preview, setPreview] = useState<{ atts: Attachment[]; index: number } | null>(null);
   const [help, setHelp] = useState(false);
   const [wizard, setWizard] = useState(false);
-  const [eventDialog, setEventDialog] = useState<{ start: Date; allDay?: boolean } | null>(null);
+  const [eventDialog, setEventDialog] = useState<{ start: Date; allDay?: boolean; edit?: CalendarEvent } | null>(null);
   const [widths, setWidths] = useState(() => store.get('nordmail.widths', { folders: 270, list: 430 }));
   const searchRef = useRef<HTMLInputElement>(null);
   const pendingSend = useRef<{ timer: number; draft: Draft } | null>(null);
@@ -1277,6 +1277,9 @@ export default function App() {
               canCreate={!srv || calendars.some((c) => c.canEdit !== false)}
               onCreate={(start, allDay) => (srv ? setEventDialog({ start, allDay }) : setToast({ text: tl("Nye avtaler lagres i skrivebordsappen med tilkoblet kalender") }))}
               onEventContext={eventMenu} onDelete={deleteEvent} onToggleCalendar={toggleCalendar} onCalendarContext={calendarMenu}
+              onEdit={(e) => setEventDialog({ start: e.start, allDay: e.allDay, edit: e })}
+              onRespond={(e, r) => { setToast({ text: tl('Sender svaret …') }); srv?.calendar.respond(e.id, r).then(() => { setToast({ text: tl('Svaret er sendt') }); loadCalendar().catch(() => {}); }).catch(err); }}
+              onCopyLink={(url) => { navigator.clipboard.writeText(url).then(() => setToast({ text: tl('Møtelenken er kopiert') })).catch(err); }}
               onShare={(c) => setShareCal(c)} onConnect={connectCalendar}
               onRefresh={() => { setToast({ text: tl('Henter kalendere …') }); srv?.calendar.sync().catch(err); }} />
           )}
@@ -1314,9 +1317,15 @@ export default function App() {
 
       {wizard && <AccountWizard onClose={() => setWizard(false)}
         onAdded={async () => { setWizard(false); setLive(true); setToast({ text: tl("Kontoen er lagt til. Henter e-post …") }); await loadAll(); setView('mail'); }} />}
-      {eventDialog && <EventDialog start={eventDialog.start} allDay={eventDialog.allDay} calendars={calendars} people={people} onClose={() => setEventDialog(null)}
+      {eventDialog && <EventDialog start={eventDialog.start} allDay={eventDialog.allDay} edit={eventDialog.edit} calendars={calendars} people={people} onClose={() => setEventDialog(null)}
         onSave={(cal, ev) => {
+          const endres = eventDialog.edit;
           setEventDialog(null);
+          if (endres) {
+            setToast({ text: tl('Lagrer endringene …') });
+            srv?.calendar.update(endres.id, ev).then(() => { setToast({ text: tl('Avtalen er endret') }); loadCalendar().catch(() => {}); }).catch(err);
+            return;
+          }
           setToast({ text: ev.attendees?.length ? tl('Lagrer og sender invitasjoner …') : tl('Lagrer avtalen …') });
           srv?.calendar.create(cal, ev).then(() => { setToast({ text: ev.attendees?.length ? tl('Avtalen er lagret, og invitasjonene er sendt') : tl("Avtalen er lagret") }); loadCalendar().catch(() => {}); }).catch(err);
         }} />}

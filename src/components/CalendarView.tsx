@@ -1,6 +1,6 @@
 import { tl } from '../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, ExternalLink, LogIn, MapPin, Plus, RefreshCw, Share2, Trash2, Users, Video, X } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Copy, ExternalLink, LogIn, MapPin, Pencil, Plus, RefreshCw, Share2, Trash2, Users, Video, X } from 'lucide-react';
 import { joinLabel } from '../meeting';
 import type { Account, CalendarEvent } from '../types';
 import type { LiveCalendar } from '../backend';
@@ -20,6 +20,9 @@ interface Props {
   onCreate: (start: Date, allDay?: boolean) => void;
   onEventContext: (e: CalendarEvent, ev: React.MouseEvent) => void;
   onDelete: (e: CalendarEvent) => void;
+  onEdit: (e: CalendarEvent) => void;
+  onRespond: (e: CalendarEvent, response: 'accepted' | 'tentative' | 'declined') => void;
+  onCopyLink: (url: string) => void;
   onToggleCalendar: (id: string, visible: boolean) => void;
   onCalendarContext: (c: LiveCalendar, e: React.MouseEvent) => void;
   onShare: (c: LiveCalendar) => void;
@@ -150,7 +153,10 @@ export function CalendarView(p: Props) {
             <button className="icon-btn small" onClick={() => setOpen(null)} title={tl('Lukk')}><X size={15} /></button>
           </div>
           {open.e.joinUrl && (
-            <button className="join-btn" onClick={() => window.open(open.e.joinUrl || undefined, '_blank')}><Video size={16} /> {joinLabel(open.e.meetingProvider)}</button>
+            <div className="ev-pop-join">
+              <button className="join-btn" onClick={() => window.open(open.e.joinUrl || undefined, '_blank')}><Video size={16} /> {joinLabel(open.e.meetingProvider)}</button>
+              <button className="s-btn" title={tl('Kopier møtelenke')} onClick={() => p.onCopyLink(open.e.joinUrl!)}><Copy size={14} /> {tl('Kopier lenke')}</button>
+            </div>
           )}
           <div className="ev-pop-row"><CalendarDays size={15} />
             <span>{open.e.allDay
@@ -168,10 +174,21 @@ export function CalendarView(p: Props) {
             </div>
           )}
           {open.e.description && <p className="ev-pop-desc">{open.e.description}</p>}
+          {p.live && open.e.myResponse && open.e.myResponse !== 'organizer' && (
+            <div className="ev-pop-svar">
+              {(['accepted', 'tentative', 'declined'] as const).map((r) => (
+                <button key={r} className={`s-btn${open.e.myResponse === r || (r === 'tentative' && open.e.myResponse === 'tentativelyAccepted') ? ' primary' : ''}`} onClick={() => { p.onRespond(open.e, r); setOpen(null); }}>
+                  {r === 'accepted' ? tl('Godta') : r === 'tentative' ? tl('Kanskje') : tl('Avslå')}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="ev-pop-foot">
             <small>{calName(open.e.calendarId)}</small>
             <span style={{ flex: 1 }} />
             {open.e.webLink && <button className="s-btn" onClick={() => window.open(open.e.webLink || undefined, '_blank')}><ExternalLink size={14} /> Outlook</button>}
+            {p.live && (() => { const c = p.calendars.find((x) => x.id === open.e.calendarId); return c && c.provider !== 'graph' && c.canEdit !== false; })() &&
+              <button className="s-btn" onClick={() => { p.onEdit(open.e); setOpen(null); }}><Pencil size={14} /> {tl('Endre')}</button>}
             {p.live && <button className="s-btn danger" onClick={() => { p.onDelete(open.e); setOpen(null); }}><Trash2 size={14} /> {tl('Slett')}</button>}
           </div>
         </div>

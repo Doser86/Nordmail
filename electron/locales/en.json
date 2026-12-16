@@ -761,5 +761,20 @@
   "Mapper": "Folders",
   "Dato": "Date",
   "Feil brukernavn eller passord": "Wrong username or password",
-  "Fant ikke kalenderen på serveren. Sjekk serveradressen.": "Could not find the calendar on the server. Check the server address."
+  "Fant ikke kalenderen på serveren. Sjekk serveradressen.": "Could not find the calendar on the server. Check the server address.",
+  "Kopier møtelenke": "Copy meeting link",
+  "Kopier lenke": "Copy link",
+  "Endre avtale": "Edit event",
+  "Lagre endringer": "Save changes",
+  "Sender svaret …": "Sending your reply …",
+  "Svaret er sendt": "Your reply has been sent",
+  "Møtelenken er kopiert": "Meeting link copied",
+  "Lagrer endringene …": "Saving changes …",
+  "Avtalen er endret": "The event has been changed",
+  "Avtalen finnes ikke lenger": "The event no longer exists",
+  "Avtalen kan ikke leses": "The event could not be read",
+  "Endret: {0}": "Updated: {0}",
+  "Avtalen «{0}» er endret.": "The event \"{0}\" has been changed.",
+  "Du står ikke som deltaker på denne avtalen": "You are not listed as an attendee of this event",
+  "Avtaler i Microsoft-kalenderen endres foreløpig i Outlook": "Events in the Microsoft calendar are edited in Outlook for now"
 }

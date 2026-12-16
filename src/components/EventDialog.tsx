@@ -1,7 +1,7 @@
 import { tl } from '../i18n';
 import { useState } from 'react';
 import type { LiveCalendar, NewEvent } from '../backend';
-import type { Person } from '../types';
+import type { CalendarEvent, Person } from '../types';
 import { RecipientInput } from './RecipientInput';
 import { findJoin, newJitsiUrl, providerName } from '../meeting';
 import { Video } from 'lucide-react';
@@ -13,6 +13,8 @@ interface Props {
   people: Person[];
   onClose: () => void;
   onSave: (calendarId: string, e: NewEvent) => void;
+  /** Avtalen som endres. Deltakerne beholdes som de er; kalenderen kan ikke byttes. */
+  edit?: CalendarEvent;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -20,20 +22,20 @@ const localDT = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(
 const localD = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const EMAIL = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 
-export function EventDialog({ start, allDay: initialAllDay, calendars, people, onClose, onSave }: Props) {
+export function EventDialog({ start, allDay: initialAllDay, calendars, people, onClose, onSave, edit }: Props) {
   const writable = calendars.filter((c) => c.canEdit !== false);
-  const [title, setTitle] = useState('');
-  const [allDay, setAllDay] = useState(!!initialAllDay);
-  const [s, setS] = useState(localDT(start));
-  const [e, setE] = useState(localDT(new Date(start.getTime() + 3600000)));
-  const [sd, setSd] = useState(localD(start));
-  const [ed, setEd] = useState(localD(start));
-  const [location, setLocation] = useState('');
-  const [description, setDescription] = useState('');
+  const [title, setTitle] = useState(edit?.title ?? '');
+  const [allDay, setAllDay] = useState(edit ? !!edit.allDay : !!initialAllDay);
+  const [s, setS] = useState(localDT(edit?.start ?? start));
+  const [e, setE] = useState(localDT(edit?.end ?? new Date(start.getTime() + 3600000)));
+  const [sd, setSd] = useState(localD(edit?.start ?? start));
+  const [ed, setEd] = useState(localD(edit ? new Date(edit.end.getTime() - (edit.allDay ? 86400000 : 0)) : start));
+  const [location, setLocation] = useState(edit?.location && !edit.location.startsWith('https://') ? edit.location : '');
+  const [description, setDescription] = useState(edit?.description ?? '');
   const [guests, setGuests] = useState('');
-  const [cal, setCal] = useState((writable.find((c) => c.isDefault && c.visible) ?? writable.find((c) => c.visible) ?? writable[0])?.id ?? '');
-  const [meeting, setMeeting] = useState<'none' | 'teams' | 'jitsi' | 'link'>('none');
-  const [link, setLink] = useState('');
+  const [cal, setCal] = useState(edit?.calendarId ?? (writable.find((c) => c.isDefault && c.visible) ?? writable.find((c) => c.visible) ?? writable[0])?.id ?? '');
+  const [meeting, setMeeting] = useState<'none' | 'teams' | 'jitsi' | 'link'>(edit?.joinUrl ? 'link' : 'none');
+  const [link, setLink] = useState(edit?.joinUrl ?? '');
   const calObj = writable.find((c) => c.id === cal);
   // Teams lages av Microsoft når kalenderen tillater det (jobbkontoer med Teams); ellers Jitsi eller egen lenke
   const teamsOk = calObj?.provider === 'graph' && (calObj.meetingProviders || []).some((x) => /teams/i.test(x));
@@ -54,7 +56,7 @@ export function EventDialog({ start, allDay: initialAllDay, calendars, people, o
   return (
     <div className="compose-backdrop dialog-backdrop" onMouseDown={(x) => x.target === x.currentTarget && onClose()} onKeyDown={(x) => { if (x.key === 'Escape') onClose(); }}>
       <form className="dialog ev-dialog" onSubmit={(x) => { x.preventDefault(); save(); }}>
-        <h3>{tl('Ny avtale')}</h3>
+        <h3>{edit ? tl('Endre avtale') : tl('Ny avtale')}</h3>
         <input className="s-input ev-title" autoFocus placeholder={tl('Tittel')} value={title} onChange={(x) => setTitle(x.target.value)} />
         <label className="s-check" style={{ marginTop: 10 }}><input type="checkbox" checked={allDay} onChange={(x) => setAllDay(x.target.checked)} /> {tl('Hele dagen')}</label>
         <div className="srv-grid two" style={{ marginTop: 6 }}>
@@ -86,14 +88,16 @@ export function EventDialog({ start, allDay: initialAllDay, calendars, people, o
             {linkBad ? <small className="err">{tl('Lenken må starte med https://')}</small> : linkJoin && <small className="hint">{tl('Gjenkjent: {0}', providerName(linkJoin.provider))}</small>}
           </>
         )}
-        <label className="s-label">{tl('Inviter personer')}</label>
-        <div className="ev-guests"><RecipientInput value={guests} onChange={setGuests} people={people} placeholder={tl('Navn eller e-postadresse')} /></div>
-        {badGuest && <small className="err">{tl('Ugyldig adresse: {0}', badGuest)}</small>}
-        {guestList.length > 0 && !badGuest && <small className="hint">{tl('Deltakerne får en invitasjon på e-post som de kan svare ja eller nei på.')}</small>}
+        {!edit && <>
+          <label className="s-label">{tl('Inviter personer')}</label>
+          <div className="ev-guests"><RecipientInput value={guests} onChange={setGuests} people={people} placeholder={tl('Navn eller e-postadresse')} /></div>
+          {badGuest && <small className="err">{tl('Ugyldig adresse: {0}', badGuest)}</small>}
+          {guestList.length > 0 && !badGuest && <small className="hint">{tl('Deltakerne får en invitasjon på e-post som de kan svare ja eller nei på.')}</small>}
+        </>}
         <textarea className="s-input" style={{ marginTop: 10, minHeight: 70 }} placeholder={tl('Beskrivelse')} value={description} onChange={(x) => setDescription(x.target.value)} />
         <label className="s-label">{tl('Kalender')}</label>
-        <select className="s-input" value={cal} onChange={(x) => setCal(x.target.value)}>{writable.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-        <div className="dialog-actions"><button type="button" className="s-btn" onClick={onClose}>{tl('Avbryt')}</button><button className="s-btn primary" disabled={!valid}>{guestList.length ? tl('Lagre og send invitasjon') : tl('Lagre')}</button></div>
+        <select className="s-input" value={cal} disabled={!!edit} onChange={(x) => setCal(x.target.value)}>{writable.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+        <div className="dialog-actions"><button type="button" className="s-btn" onClick={onClose}>{tl('Avbryt')}</button><button className="s-btn primary" disabled={!valid}>{edit ? tl('Lagre endringer') : guestList.length ? tl('Lagre og send invitasjon') : tl('Lagre')}</button></div>
       </form>
     </div>
   );

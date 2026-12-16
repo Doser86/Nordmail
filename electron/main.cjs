@@ -423,6 +423,8 @@ function registerIpc() {
   h('calendar.sync', async (accountId) => { if (accountId) await syncCalendar(accountId); else await Promise.all(accounts.list().map((a) => syncCalendar(a.id))); return true; });
   h('calendar.create', async (calendarId, e) => { const r = await calendar.createEvent(calendarId, e); send('calendar', {}); return r; });
   h('calendar.delete', async (id) => { await calendar.deleteEvent(id); send('calendar', {}); return true; });
+  h('calendar.update', async (id, e) => { await calendar.updateEvent(id, e); send('calendar', {}); return true; });
+  h('calendar.respond', async (id, response) => { await calendar.respondEvent(id, response); send('calendar', {}); return true; });
   h('calendar.setLocal', (id, p) => calendar.setLocal(id, p));
   h('calendar.shares', (id) => calendar.listShares(id));
   h('calendar.share', (id, email, role) => calendar.share(id, email, role));

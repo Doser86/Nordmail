@@ -79,6 +79,15 @@ function eventsFromIcs(ics, from, to) {
   return out;
 }
 
+// Svaret ditt på avtalen, i samme form som Microsoft-kalenderen gir (organizer, accepted, tentative, declined, none)
+function mittSvar(e, meg) {
+  const m = String(meg || '').toLowerCase();
+  if (!(e.attendees || []).length) return null;
+  if (String(e.organizer || '').toLowerCase() === m) return 'organizer';
+  const a = e.attendees.find((x) => x.email.toLowerCase() === m);
+  return a ? ({ accepted: 'accepted', tentative: 'tentative', declined: 'declined' }[a.status] || 'none') : null;
+}
+
 async function syncCalendars(accountId) {
   const acc = account(accountId);
   const c = await davClient(acc, 'caldav');
@@ -98,8 +107,8 @@ async function syncCalendars(accountId) {
       d.prepare('DELETE FROM events WHERE calendar_id = ?').run(id);
       for (const o of objs) {
         for (const e of eventsFromIcs(o.data, from, to)) {
-          d.prepare('INSERT OR REPLACE INTO events(id, calendar_id, account_id, title, start, end, all_day, location, description, remote_href, etag, ics, attendees, organizer, join_url, meeting_provider, ical_uid) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-            .run(`${id}:${e.key}`, id, accountId, e.title, e.start, e.end, e.allDay ? 1 : 0, e.location, e.description, o.url, o.etag || null, o.data, JSON.stringify(e.attendees || []), e.organizer, e.join?.url || null, e.join?.provider || null, e.uid);
+          d.prepare('INSERT OR REPLACE INTO events(id, calendar_id, account_id, title, start, end, all_day, location, description, remote_href, etag, ics, attendees, organizer, join_url, meeting_provider, ical_uid, my_response) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+            .run(`${id}:${e.key}`, id, accountId, e.title, e.start, e.end, e.allDay ? 1 : 0, e.location, e.description, o.url, o.etag || null, o.data, JSON.stringify(e.attendees || []), e.organizer, e.join?.url || null, e.join?.provider || null, e.uid, mittSvar(e, acc.email));
           n++;
         }
       }
@@ -186,6 +195,53 @@ async function createEvent(calendarId, e) {
   return uid;
 }
 
+const iTid = (t, heleDagen) => { const x = ICAL.Time.fromJSDate(new Date(t), !heleDagen); if (heleDagen) x.isDate = true; return x; };
+function hovedVevent(comp) { const v = comp.getAllSubcomponents('vevent'); return v.find((x) => !x.hasProperty('recurrence-id')) || v[0]; }
+
+// Endrer avtalen i ICS-en som ligger på serveren, så gjentakelse, alarmer og deltakernes svar ikke går tapt
+async function updateEvent(eventId, e) {
+  const d = db.get(); const ev = d.prepare('SELECT * FROM events WHERE id = ?').get(eventId);
+  if (!ev?.ics) throw new Error(tl('Avtalen finnes ikke lenger'));
+  const acc = account(ev.account_id); const c = await davClient(acc, 'caldav');
+  const comp = new ICAL.Component(ICAL.parse(ev.ics)); const ve = hovedVevent(comp); if (!ve) throw new Error(tl('Avtalen kan ikke leses'));
+  const x = new ICAL.Event(ve);
+  x.summary = e.title; x.startDate = iTid(e.start, e.allDay); x.endDate = iTid(e.end, e.allDay);
+  if (e.location !== undefined) x.location = e.location || ''; if (e.description !== undefined) x.description = e.description || '';
+  if (e.meeting?.url) ve.updatePropertyWithValue('url', e.meeting.url); else if (e.meeting === null) ve.removeAllProperties('url');
+  x.sequence = (x.sequence || 0) + 1; ve.updatePropertyWithValue('dtstamp', ICAL.Time.now());
+  await c.updateCalendarObject({ calendarObject: { url: ev.remote_href, etag: ev.etag || undefined, data: comp.toString() } });
+  const att = JSON.parse(ev.attendees || '[]');
+  if (att.length && String(ev.organizer || '').toLowerCase() === acc.email.toLowerCase()) {
+    const inv = new ICAL.Component(ICAL.parse(comp.toString())); inv.updatePropertyWithValue('method', 'REQUEST');
+    await require('./mail.cjs').send(acc.id, { to: att.map((a) => a.email).filter((m) => m.toLowerCase() !== acc.email.toLowerCase()).join(', '),
+      subject: tl('Endret: {0}', e.title), html: `<p>${tl('Avtalen «{0}» er endret.', e.title)}</p>`, icalEvent: { method: 'REQUEST', filename: 'invitasjon.ics', content: inv.toString() } });
+  }
+  await syncCalendars(ev.account_id);
+}
+
+// Svar på en avtale du er invitert til: svaret lagres i kalenderen og sendes til arrangøren
+async function respondEvent(eventId, response) {
+  const PARTSTAT = { accepted: 'ACCEPTED', tentative: 'TENTATIVE', declined: 'DECLINED' };
+  if (!PARTSTAT[response]) throw new Error('Ugyldig svar');
+  const d = db.get(); const ev = d.prepare('SELECT * FROM events WHERE id = ?').get(eventId);
+  if (!ev?.ics) throw new Error(tl('Avtalen finnes ikke lenger'));
+  const acc = account(ev.account_id); const meg = acc.email.toLowerCase(); const c = await davClient(acc, 'caldav');
+  const comp = new ICAL.Component(ICAL.parse(ev.ics)); let funnet = false;
+  for (const ve of comp.getAllSubcomponents('vevent')) for (const p of ve.getAllProperties('attendee')) {
+    if (String(p.getFirstValue() || '').replace(/^mailto:/i, '').toLowerCase() === meg) { p.setParameter('partstat', PARTSTAT[response]); funnet = true; }
+  }
+  if (!funnet) throw new Error(tl('Du står ikke som deltaker på denne avtalen'));
+  await c.updateCalendarObject({ calendarObject: { url: ev.remote_href, etag: ev.etag || undefined, data: comp.toString() } });
+  if (ev.organizer) {
+    const x = new ICAL.Event(hovedVevent(comp)); const me = { email: acc.email, name: acc.config.displayName || acc.name };
+    const prefix = { accepted: tl('Godtatt'), tentative: tl('Foreløpig'), declined: tl('Avslått') }[response];
+    await require('./mail.cjs').send(acc.id, { to: ev.organizer, subject: `${prefix}: ${ev.title}`,
+      html: `<p>${{ accepted: tl('{0} har godtatt invitasjonen.', me.name), tentative: tl('{0} kommer kanskje.', me.name), declined: tl('{0} har avslått invitasjonen.', me.name) }[response]}</p>`,
+      icalEvent: { method: 'REPLY', filename: 'svar.ics', content: require('./invites.cjs').replyIcs({ uid: x.uid, sequence: x.sequence, start: ev.start, end: ev.end, allDay: !!ev.all_day, title: ev.title, organizer: { email: ev.organizer, name: '' } }, me, response) } });
+  }
+  await syncCalendars(ev.account_id);
+}
+
 async function deleteEvent(eventId) {
   const d = db.get();
   const ev = d.prepare('SELECT * FROM events WHERE id = ?').get(eventId);
@@ -242,4 +298,4 @@ async function deleteContact(row) {
   db.get().prepare('DELETE FROM contacts WHERE id = ?').run(row.id);
 }
 
-module.exports = { updateContact, deleteContact, syncCalendars, syncContacts, createEvent, deleteEvent, createContact, testDav, eventsFromIcs, buildIcs };
+module.exports = { updateContact, deleteContact, syncCalendars, syncContacts, createEvent, updateEvent, respondEvent, deleteEvent, createContact, testDav, eventsFromIcs, buildIcs };
