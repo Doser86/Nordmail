@@ -11,9 +11,39 @@ async function davClient(acc, type) {
   const dav = acc.config.dav;
   if (!dav?.url) return null;
   const password = dav.secret ? secrets.decrypt(Buffer.from(dav.secret, 'base64')) : secrets.decrypt(acc.secret);
-  const c = new DAVClient({ serverUrl: dav.url, credentials: { username: dav.user || acc.email, password }, authMethod: 'Basic', defaultAccountType: type });
-  await c.login();
+  return loggInn(DAVClient, dav.url, { username: dav.user || acc.email, password }, type);
+}
+
+async function loggInn(DAVClient, serverUrl, credentials, type) {
+  const c = new DAVClient({ serverUrl, credentials, authMethod: 'Basic', defaultAccountType: type });
+  try { await c.login(); }
+  catch (e) {
+    // cPanel (cpdavd) svarer på principal-oppslaget med href «/» i stedet for principal-adressen, så tsdav finner ikke
+    // kalendermappen («cannot find homeUrl»). Da slår vi opp principal og mappe selv og tar svaret uansett href.
+    if (!/homeUrl|principalUrl/.test(String(e?.message))) throw e;
+    c.account = { accountType: type, serverUrl, credentials, ...(await finnMapper(serverUrl, credentials, type)) };
+  }
   return c;
+}
+
+async function propfind(url, auth, body) {
+  const r = await fetch(url, { method: 'PROPFIND', headers: { Authorization: auth, Depth: '0', 'Content-Type': 'application/xml; charset=utf-8' }, body });
+  if (r.status === 401) throw new Error(tl('Feil brukernavn eller passord'));
+  if (!r.ok && r.status !== 207) throw new Error(`PROPFIND ${url}: HTTP ${r.status}`);
+  return r.text();
+}
+const hrefI = (xml, tag) => { const m = new RegExp(`<(?:[\\w-]+:)?${tag}\\b[^>]*>([\\s\\S]*?)</(?:[\\w-]+:)?${tag}>`, 'i').exec(xml); const h = m && /<(?:[\w-]+:)?href[^>]*>\s*([^<\s]+)\s*</i.exec(m[1]); return h ? h[1] : null; };
+
+async function finnMapper(serverUrl, credentials, type) {
+  const auth = `Basic ${Buffer.from(`${credentials.username}:${credentials.password}`).toString('base64')}`;
+  const p = hrefI(await propfind(serverUrl, auth, '<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:current-user-principal/></d:prop></d:propfind>'), 'current-user-principal');
+  if (!p) throw new Error(tl('Fant ikke kalenderen på serveren. Sjekk serveradressen.'));
+  const principalUrl = new URL(p, serverUrl).href;
+  const hjem = type === 'caldav'
+    ? hrefI(await propfind(principalUrl, auth, '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><c:calendar-home-set/></d:prop></d:propfind>'), 'calendar-home-set')
+    : hrefI(await propfind(principalUrl, auth, '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:card="urn:ietf:params:xml:ns:carddav"><d:prop><card:addressbook-home-set/></d:prop></d:propfind>'), 'addressbook-home-set');
+  if (!hjem) throw new Error(tl('Fant ikke kalenderen på serveren. Sjekk serveradressen.'));
+  return { rootUrl: new URL('/', serverUrl).href, principalUrl, homeUrl: new URL(hjem, principalUrl).href };
 }
 
 const PALETTE = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6'];
@@ -189,8 +219,7 @@ async function testDav(url, user, password) {
   const res = {};
   for (const type of ['caldav', 'carddav']) {
     try {
-      const c = new DAVClient({ serverUrl: url, credentials: { username: user, password }, authMethod: 'Basic', defaultAccountType: type });
-      await c.login();
+      const c = await loggInn(DAVClient, url, { username: user, password }, type);
       res[type] = type === 'caldav' ? (await c.fetchCalendars()).length : (await c.fetchAddressBooks()).length;
     } catch (e) { res[type] = String(e.message || e).slice(0, 200); }
   }

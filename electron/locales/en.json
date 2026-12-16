@@ -759,5 +759,7 @@
   "Mappene bak en knapp, bredt lesefelt": "Folders behind a button, wide reading pane",
   "Tilbake til listen": "Back to the list",
   "Mapper": "Folders",
-  "Dato": "Date"
+  "Dato": "Date",
+  "Feil brukernavn eller passord": "Wrong username or password",
+  "Fant ikke kalenderen på serveren. Sjekk serveradressen.": "Could not find the calendar on the server. Check the server address."
 }
