@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight, Copy, ExternalLink, LogIn, MapPin, Pencil, Plus, RefreshCw, Share2, Trash2, Users, Video, X } from 'lucide-react';
 import { joinLabel } from '../meeting';
 import type { Account, CalendarEvent } from '../types';
-import type { LiveCalendar } from '../backend';
+import type { AccountInfo, LiveCalendar } from '../backend';
 import { dateFmt } from '../util';
 
 export type CalMode = 'day' | 'week' | 'month';
@@ -12,7 +12,7 @@ const HOUR_PX = 52;
 interface Props {
   events: CalendarEvent[];
   calendars: LiveCalendar[];
-  accounts: Account[];
+  accounts: (Account | AccountInfo)[];
   calStatus: Record<string, string | null>;
   colorOf: (e: CalendarEvent) => string;
   canCreate: boolean;
@@ -99,12 +99,17 @@ export function CalendarView(p: Props) {
             {p.accounts.map((a) => {
               const cals = p.calendars.filter((c) => c.accountId === a.id);
               const st = p.calStatus[a.id];
+              const info = a as AccountInfo;
+              const kanMs = p.live && info.auth !== 'oauth' && !info.msCalendar && !!cals.length;
               if (!cals.length && st !== 'consent') return null;
               return (
                 <div key={a.id} className="cal-acc">
                   <div className="cal-acc-name" title={a.email}>{a.name}</div>
                   {st === 'consent' && (
                     <button className="cal-connect" onClick={() => p.onConnect(a.id)}><LogIn size={14} /> {tl('Koble til kalender')}</button>
+                  )}
+                  {kanMs && st !== 'consent' && (
+                    <button className="cal-connect" onClick={() => p.onConnect(a.id)}><LogIn size={14} /> {tl('Koble til Microsoft 365-kalender')}</button>
                   )}
                   {cals.map((c) => (
                     <label key={c.id} className="cal-item" onContextMenu={(e) => { e.preventDefault(); p.onCalendarContext(c, e); }}>

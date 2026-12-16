@@ -1030,7 +1030,8 @@ export default function App() {
   const connectCalendar = (accountId: string) => {
     const a = accounts.find((x) => x.id === accountId); if (!a || !srv) return;
     setToast({ text: tl('Logg inn i nettleseren for å gi ViddeMail tilgang til kalenderen …'), ms: 8000 });
-    srv.accounts.oauth('microsoft', a.email, a.id).then(() => setToast({ text: tl('Kalenderen er koblet til. Henter avtaler …') })).catch(err);
+    // e-posten ligger et annet sted: bare kalenderen kobles til Microsoft, e-postinnloggingen røres ikke
+    (a.auth === 'oauth' ? srv.accounts.oauth('microsoft', a.email, a.id) : srv.calendar.connectMicrosoft(a.id)).then(() => setToast({ text: tl('Kalenderen er koblet til. Henter avtaler …') })).catch(err);
   };
 
   // ---------- Hurtigtaster ----------

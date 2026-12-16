@@ -9,6 +9,7 @@ export interface AccountInfo extends Account {
   lastSync?: number | null;
   lastError?: string | null;
   needsLogin?: boolean;
+  msCalendar?: boolean;
 }
 export interface ServerCfg { host: string; port: number; secure: boolean; starttls?: boolean; user?: string; allowInvalidCert?: boolean }
 export interface Discovery { source: string; provider: 'gmail' | 'microsoft' | 'imap'; kind: Account['kind']; auth: 'password' | 'oauth'; imap: ServerCfg; smtp: ServerCfg; serverSavesSent?: boolean; mx?: string | null }
@@ -72,7 +73,7 @@ export interface ViddeMailApi {
   };
   dav: { test: Fn<[string, string, string], { caldav: number | string; carddav: number | string }>; configure: Fn<[string, { url: string; user: string; password?: string }], boolean>; sync: Fn<[string], boolean> };
   calendar: {
-    list: Fn<[], LiveCalendar[]>; events: Fn<[], LiveEvent[]>; create: Fn<[string, NewEvent], string>; delete: Fn<[string], void>; update: Fn<[string, NewEvent], boolean>; respond: Fn<[string, 'accepted' | 'tentative' | 'declined'], boolean>;
+    list: Fn<[], LiveCalendar[]>; events: Fn<[], LiveEvent[]>; create: Fn<[string, NewEvent], string>; delete: Fn<[string], void>; update: Fn<[string, NewEvent], boolean>; respond: Fn<[string, 'accepted' | 'tentative' | 'declined'], boolean>; connectMicrosoft: Fn<[string], boolean>;
     status: Fn<[], { id: string; status: string | null }[]>; sync: Fn<[string?], boolean>; setLocal: Fn<[string, { visible?: boolean; color?: string | null }], boolean>;
     shares: Fn<[string], CalendarShare[]>; share: Fn<[string, string, string], CalendarShare[]>; unshare: Fn<[string, string], CalendarShare[]>;
   };

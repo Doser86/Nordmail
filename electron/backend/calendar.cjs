@@ -11,6 +11,7 @@ function account(id) {
 }
 const setStatus = (id, s) => db.get().prepare('UPDATE accounts SET cal_status = ? WHERE id = ?').run(s, id);
 
+/** Kontoens hovedkalender. En Microsoft 365-kalender koblet til i tillegg (config.msGraph) synkes ved siden av. */
 function providerOf(acc) {
   if (acc.config.auth === 'oauth' && acc.config.provider === 'microsoft') return 'graph';
   if (acc.config.dav?.url) return 'caldav';
@@ -50,9 +51,12 @@ async function sync(accountId) {
   let acc = account(accountId);
   let p = providerOf(acc);
   if (!p && await autodiscover(acc)) { acc = account(accountId); p = providerOf(acc); }
-  if (!p) { setStatus(accountId, 'none'); return { status: 'none' }; }
+  const ms = p !== 'graph' && !!acc.config.msGraph;
+  if (!p && !ms) { setStatus(accountId, 'none'); return { status: 'none' }; }
   try {
-    const n = p === 'graph' ? await graph.syncCalendars(accountId) : await dav.syncCalendars(accountId);
+    let n = 0;
+    if (p) n += p === 'graph' ? await graph.syncCalendars(accountId) : await dav.syncCalendars(accountId);
+    if (ms) n += await graph.syncCalendars(accountId);
     setStatus(accountId, 'ok');
     return { status: 'ok', events: n };
   } catch (e) {

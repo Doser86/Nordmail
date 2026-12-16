@@ -287,6 +287,15 @@ function registerIpc() {
     if (r.ok) mail.syncAccount(r.id).then(() => mail.watch(r.id)).catch(() => {});
     return r;
   });
+  h('calendar.connectMicrosoft', async (accountId) => {
+    const acc = accounts.list().find((a) => a.id === accountId);
+    if (!acc) throw new Error(tl('Kontoen finnes ikke'));
+    const t = await oauth.signIn('microsoft', acc.email, { graphOnly: true });
+    accounts.update(accountId, { config: { msGraph: secrets.encrypt(t.refreshToken).toString('base64') } });
+    oauth.forget(accountId);
+    await syncCalendar(accountId);
+    return true;
+  });
   h('oauth.ready', () => ({ microsoft: oauth.isConfigured('microsoft'), google: oauth.isConfigured('google') }));
   h('oauth.get', () => ({ microsoft: db.setting('oauth.microsoft') || {}, google: db.setting('oauth.google') || {} }));
   h('oauth.set', (provider, v) => { db.setting(`oauth.${provider}`, v); return true; });

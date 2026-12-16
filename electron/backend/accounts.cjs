@@ -139,7 +139,7 @@ function toDTO(a) {
   const c = JSON.parse(a.config);
   return {
     id: a.id, name: a.name, email: a.email, kind: a.kind, color: a.color, auth: c.auth, group: a.grp || null, displayName: c.displayName || a.name,
-    imap: c.imap, smtp: c.smtp, lastSync: a.last_sync, lastError: a.last_error, needsLogin: c.auth === 'oauth' && !a.secret,
+    imap: c.imap, smtp: c.smtp, lastSync: a.last_sync, lastError: a.last_error, needsLogin: c.auth === 'oauth' && !a.secret, msCalendar: !!c.msGraph,
   };
 }
 

@@ -63,8 +63,8 @@ function decodeIdToken(t) {
 }
 
 /** Åpner nettleseren for innlogging og venter på svaret på en lokal port. */
-function signIn(provider, loginHint) {
-  const p = PROVIDERS[provider];
+function signIn(provider, loginHint, { graphOnly = false } = {}) {
+  const p = graphOnly ? { ...PROVIDERS[provider], scope: PROVIDERS[provider].graph, graph: null } : PROVIDERS[provider];
   const client = clientFor(provider);
   const verifier = b64url(crypto.randomBytes(48));
   const challenge = b64url(crypto.createHash('sha256').update(verifier).digest());
@@ -127,9 +127,11 @@ async function accessToken(acc, kind = 'mail') {
   const key = `${acc.id}:${kind}`;
   const hit = cache.get(key);
   if (hit && hit.expires > Date.now() + 60000) return hit.token;
-  const refresh = secrets.decrypt(acc.secret);
+  // En konto med e-post et annet sted kan ha Microsoft 365-kalenderen koblet til i tillegg (config.msGraph)
+  const ms = kind === 'graph' && acc.config.msGraph;
+  const refresh = ms ? secrets.decrypt(Buffer.from(acc.config.msGraph, 'base64')) : secrets.decrypt(acc.secret);
   if (!refresh) throw new Error(tl('Du må logge inn på nytt'));
-  const provider = acc.config.provider;
+  const provider = ms ? 'microsoft' : acc.config.provider;
   const client = clientFor(provider);
   const scope = kind === 'graph' ? PROVIDERS[provider].graph : PROVIDERS[provider].scope;
   if (!scope) throw new Error(tl('Kalender støttes ikke for denne kontoen'));
@@ -144,7 +146,10 @@ async function accessToken(acc, kind = 'mail') {
     throw e;
   }
   if (tok.refresh_token && tok.refresh_token !== refresh) {
-    db.get().prepare('UPDATE accounts SET secret = ? WHERE id = ?').run(secrets.encrypt(tok.refresh_token), acc.id);
+    if (ms) {
+      const cur = JSON.parse(db.get().prepare('SELECT config FROM accounts WHERE id = ?').get(acc.id).config);
+      db.get().prepare('UPDATE accounts SET config = ? WHERE id = ?').run(JSON.stringify({ ...cur, msGraph: secrets.encrypt(tok.refresh_token).toString('base64') }), acc.id);
+    } else db.get().prepare('UPDATE accounts SET secret = ? WHERE id = ?').run(secrets.encrypt(tok.refresh_token), acc.id);
   }
   cache.set(key, { token: tok.access_token, expires: Date.now() + (tok.expires_in || 3600) * 1000 });
   return tok.access_token;

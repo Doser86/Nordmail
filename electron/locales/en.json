@@ -776,5 +776,6 @@
   "Endret: {0}": "Updated: {0}",
   "Avtalen «{0}» er endret.": "The event \"{0}\" has been changed.",
   "Du står ikke som deltaker på denne avtalen": "You are not listed as an attendee of this event",
-  "Avtaler i Microsoft-kalenderen endres foreløpig i Outlook": "Events in the Microsoft calendar are edited in Outlook for now"
+  "Avtaler i Microsoft-kalenderen endres foreløpig i Outlook": "Events in the Microsoft calendar are edited in Outlook for now",
+  "Koble til Microsoft 365-kalender": "Connect Microsoft 365 calendar"
 }
