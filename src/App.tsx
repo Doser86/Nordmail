@@ -97,7 +97,9 @@ export default function App() {
   const [calendars, setCalendars] = useState<LiveCalendar[]>(nm ? [] : data.accounts.map((a) => ({ id: `demo:${a.id}`, accountId: a.id, name: tl('Kalender'), color: a.color, visible: true, canEdit: true, canShare: false, isDefault: true })));
   const [calStatus, setCalStatus] = useState<Record<string, string | null>>({});
   const [shareCal, setShareCal] = useState<LiveCalendar | null>(null);
-  const [bodies, setBodies] = useState<Record<string, { html: string; loading?: boolean; error?: string; invite?: Invite | null; inviteResponse?: string | null; responding?: boolean }>>({});
+  const [bodies, setBodies] = useState<Record<string, { html: string; loading?: boolean; error?: string; invite?: Invite | null; inviteResponse?: string | null; responding?: boolean; blokkert?: number; eksterne?: boolean }>>({});
+  // «Vis bilder» i en e-post der de er skjult (søppelpost, eller «Spør først» i innstillingene)
+  const visBilder = (id: string) => { srv?.mail.body(id, true).then((r) => setBodies((b) => ({ ...b, [id]: { ...b[id], html: r.html, blokkert: 0, eksterne: r.eksterne } }))).catch(() => {}); };
   const [syncing, setSyncing] = useState<Set<string>>(new Set());
   const [progress, setProgress] = useState<{ label: string; done: number; total?: number } | null>(null);
   const categories = data.categories;
@@ -336,7 +338,7 @@ export default function App() {
     if (bodies[id]) return;
     setBodies((b) => ({ ...b, [id]: { html: '', loading: true } }));
     srv.mail.body(id).then((r) => {
-      setBodies((b) => ({ ...b, [id]: { html: r.html || `<pre>${r.text.replace(/[&<>]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[x]!))}</pre>`, invite: r.invite, inviteResponse: r.inviteResponse } }));
+      setBodies((b) => ({ ...b, [id]: { html: r.html || `<pre>${r.text.replace(/[&<>]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[x]!))}</pre>`, invite: r.invite, inviteResponse: r.inviteResponse , blokkert: r.blokkert ?? 0, eksterne: !!r.eksterne } }));
       const fresh = toMessage(r.message);
       setMessages((ms) => ms.map((m) => (m.id === id ? { ...m, preview: fresh.preview, attachments: fresh.attachments } : m)));
     }).catch((e) => setBodies((b) => ({ ...b, [id]: { html: '', error: String(e.message || e) } })));
@@ -1155,6 +1157,9 @@ export default function App() {
       categories={categories}
       multiCount={selectedIds.size}
       bodyHtml={body?.html ?? ''}
+      bildeSkjult={body?.blokkert ?? 0}
+      eksterneBilder={!!body?.eksterne}
+      onVisBilder={() => selected && visBilder(selected.id)}
       bodyLoading={!!body?.loading}
       bodyError={body?.error}
       onUnsubscribe={() => selected && unsubscribe(selected)}

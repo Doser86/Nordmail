@@ -293,6 +293,13 @@ async function storeBody(id, source) {
   const invite = inviteFrom(parsed, html, text);
   d.prepare('UPDATE messages SET body_html = ?, body_text = ?, preview = ?, has_body = 1, att_json = ?, invite_json = ? WHERE id = ?')
     .run(html, text, clip(text, 220), JSON.stringify(atts.map((a) => ({ ...a, size: sizeText(a.bytes) }))), invite ? JSON.stringify(invite) : '', id);
+  // Bildene hentes nå, mens e-posten lastes ned, så avsenderen ikke får vite når den åpnes. Ikke for søppelpost
+  // (det ville bekreftet adressen) eller når brukeren vil bli spurt først.
+  try {
+    const valg = db.setting('eksterneBilder') || 'beskyttet';
+    const soppel = d.prepare('SELECT f.role FROM messages m JOIN folders f ON f.id = m.folder_id WHERE m.id = ?').get(id)?.role === 'junk';
+    if (valg === 'beskyttet' && !soppel) require('./bilder.cjs').forhandsHent(html);
+  } catch { /* bildene hentes når e-posten åpnes */ }
   const row = d.prepare('SELECT * FROM messages WHERE id = ?').get(id);
   if (row) {
     const rec = [...JSON.parse(row.to_json || '[]'), ...JSON.parse(row.cc_json || '[]')].map((p) => `${p.name} ${p.email}`).join(' ');

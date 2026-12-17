@@ -2,13 +2,15 @@ import { tl } from '../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import DOMPurify from 'dompurify';
 
-interface Props { html: string }
+interface Props { html: string; /** «Vis alltid» i innstillingene: bilder hentes rett fra avsenderen */ eksterne?: boolean }
 
 /**
- * Viser e-posten slik avsenderen laget den, med alle bilder. HTML renses (ingen skript, skjemaer eller
- * innebygde rammer) og vises i en isolert ramme uten skripttilgang. Lenker åpnes i nettleseren.
+ * Viser e-posten slik avsenderen laget den. HTML renses (ingen skript, skjemaer eller innebygde rammer) og vises i en
+ * isolert ramme uten skripttilgang. Lenker åpnes i nettleseren. Eksterne bilder kommer fra bildelageret (app:, se
+ * electron/backend/bilder.cjs); rammen kan ikke selv hente noe fra nettet – heller ikke skrifter eller stilark – med
+ * mindre brukeren har valgt «Vis alltid».
  */
-export function EmailFrame({ html }: Props) {
+export function EmailFrame({ html, eksterne }: Props) {
   const ref = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(200);
 
@@ -23,8 +25,9 @@ export function EmailFrame({ html }: Props) {
     const tmp = document.createElement('div');
     tmp.innerHTML = clean;
     tmp.querySelectorAll('a[href]').forEach((a) => a.setAttribute('target', '_blank'));
-    // Skript er alltid stengt ute; bilder, stiler og skrifter fra nettet vises
-    const csp = `default-src 'none'; script-src 'none'; img-src data: blob: app: https: http:; style-src 'unsafe-inline' https: http:; font-src data: https: http:;`;
+    // Skript er alltid stengt ute. Noe som hentes rett fra nettet, forteller avsenderen at e-posten er åpnet.
+    const nett = eksterne ? ' https: http:' : '';
+    const csp = `default-src 'none'; script-src 'none'; img-src data: blob: app:${nett}; style-src 'unsafe-inline'${nett}; font-src data:${nett};`;
     const d = `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}">
 <style>
   html,body{margin:0;padding:0;background:#fff;color:#1b1f2a}
@@ -36,7 +39,7 @@ export function EmailFrame({ html }: Props) {
   pre{white-space:pre-wrap}
 </style></head><body>${tmp.innerHTML}</body></html>`;
     return d;
-  }, [html]);
+  }, [html, eksterne]);
 
   useEffect(() => {
     const f = ref.current;

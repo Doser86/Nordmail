@@ -303,10 +303,16 @@ function registerIpc() {
   h('mail.folders', () => db.get().prepare('SELECT id, account_id AS accountId, path, name, role, parent_id AS parentId FROM folders ORDER BY account_id, path').all().map((f) => ({ ...f, parentId: f.parentId || undefined })));
   h('mail.messages', () => db.get().prepare(`SELECT ${LIST_COLS} FROM messages ORDER BY date DESC`).all().map(msgDTO));
   h('mail.message', (id) => { const r = db.get().prepare(`SELECT ${LIST_COLS} FROM messages WHERE id = ?`).get(id); return r ? msgDTO(r) : null; });
-  h('mail.body', async (id) => {
+  h('mail.body', async (id, visBilder) => {
     const r = await mail.getBody(id);
     const invite = J(r.invite_json, null); if (invite) delete invite.raw;
-    return { html: r.body_html || '', text: r.body_text || '', message: msgDTO(r), invite, inviteResponse: r.invite_response || null };
+    // Eksterne bilder: «beskyttet» (standard) viser dem fra lageret via proxyen, «spor» venter på «Vis bilder», «alltid» henter dem
+    // rett fra avsenderen. Søppelpost viser dem aldri av seg selv.
+    const valg = db.setting('eksterneBilder') || 'beskyttet';
+    const soppel = db.get().prepare('SELECT role FROM folders WHERE id = ?').get(r.folder_id)?.role === 'junk';
+    const modus = visBilder ? 'beskyttet' : soppel ? 'spor' : valg;
+    const b = modus === 'alltid' ? { html: r.body_html || '', blokkert: 0 } : require('./backend/bilder.cjs').skrivOm(r.body_html || '', modus);
+    return { html: b.html, text: r.body_text || '', message: msgDTO(r), invite, inviteResponse: r.invite_response || null, blokkert: b.blokkert, eksterne: modus === 'alltid' };
   });
   h('mail.respondInvite', async (id, response, comment) => { const r = await require('./backend/invites.cjs').respond(id, response, comment); send('calendar', {}); setTimeout(() => syncCalendar(db.get().prepare('SELECT account_id FROM messages WHERE id = ?').get(id)?.account_id), 1500); return r; });
   h('mail.sync', (accountId) => (accountId ? mail.syncAccount(accountId) : syncAll()));
@@ -462,8 +468,10 @@ function registerIpc() {
 }
 
 app.whenReady().then(() => {
+  setTimeout(() => require('./backend/bilder.cjs').rydd(), 60000);
   protocol.handle('app', (req) => {
     const { pathname } = new URL(req.url);
+    if (pathname.startsWith('/__bilde/')) return require('./backend/bilder.cjs').svarPa(pathname);
     if (pathname.startsWith('/__att/')) {
       const file = path.normalize(path.join(ATT_DIR, decodeURIComponent(pathname.slice('/__att/'.length))));
       if (!file.startsWith(ATT_DIR)) return new Response(tl('Ikke tillatt'), { status: 403 });

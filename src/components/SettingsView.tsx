@@ -79,7 +79,7 @@ export function SettingsView(p: Props) {
     nm.app.info().then(setInfo).catch(() => {});
     nm.oauth.get().then(setOauthCfg).catch(() => {});
     nm.rules.list().then(setRules).catch(() => {});
-    Promise.all(['notifications', 'minimizeToTray', 'loadRemoteImages'].map((k) => nm!.settings.get(k).then((v) => [k, v] as const)))
+    Promise.all(['notifications', 'minimizeToTray', 'eksterneBilder'].map((k) => nm!.settings.get(k).then((v) => [k, v] as const)))
       .then((l) => setPrefs(Object.fromEntries(l))).catch(() => {});
   }, [p.live]);
 
@@ -338,6 +338,10 @@ export function SettingsView(p: Props) {
                 <>
                   <label className="s-check"><input type="checkbox" checked={prefs.notifications !== false} onChange={(e) => setPref('notifications', e.target.checked)} /> {tl("Varsel på skrivebordet når det kommer ny e-post")}</label>
                   <label className="s-check"><input type="checkbox" checked={!!prefs.minimizeToTray} onChange={(e) => setPref('minimizeToTray', e.target.checked)} /> {tl("Behold ViddeMail i statusfeltet når vinduet lukkes")}</label>
+                  <label className="s-label" style={{ marginTop: 10 }}>{tl("Bilder fra nettet i e-post")}</label>
+                  {([['beskyttet', tl("Vis med beskyttelse – avsenderen får ikke vite når du åpner e-posten eller hvor du er (anbefalt)")], ['spor', tl("Spør først – bildene vises når du trykker «Vis bilder»")], ['alltid', tl("Vis alltid rett fra avsenderen – avsenderen kan se når du åpner e-posten")]] as const).map(([v, tekst]) => (
+                    <label key={v} className="s-check"><input type="radio" name="eksterneBilder" checked={(prefs.eksterneBilder || 'beskyttet') === v} onChange={() => setPref('eksterneBilder', v)} /> {tekst}</label>
+                  ))}
                   <label className="s-check"><input type="checkbox" checked={!!info?.mailto} onChange={(e) => nm!.app.setDefaultMail(e.target.checked).then(() => nm!.app.info().then(setInfo))} /> {tl("Bruk ViddeMail når jeg klikker på e-postlenker (mailto)")}</label>
                 </>
               )}

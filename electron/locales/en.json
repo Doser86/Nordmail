@@ -777,5 +777,11 @@
   "Avtalen «{0}» er endret.": "The event \"{0}\" has been changed.",
   "Du står ikke som deltaker på denne avtalen": "You are not listed as an attendee of this event",
   "Avtaler i Microsoft-kalenderen endres foreløpig i Outlook": "Events in the Microsoft calendar are edited in Outlook for now",
-  "Koble til Microsoft 365-kalender": "Connect Microsoft 365 calendar"
+  "Koble til Microsoft 365-kalender": "Connect Microsoft 365 calendar",
+  "Ett bilde er skjult for å beskytte deg.": "One image is hidden to protect you.",
+  "{0} bilder er skjult for å beskytte deg.": "{0} images are hidden to protect you.",
+  "Bilder fra nettet i e-post": "Images from the web in email",
+  "Vis med beskyttelse – avsenderen får ikke vite når du åpner e-posten eller hvor du er (anbefalt)": "Show with protection – the sender can't tell when you open the email or where you are (recommended)",
+  "Spør først – bildene vises når du trykker «Vis bilder»": "Ask first – images are shown when you press “Show images”",
+  "Vis alltid rett fra avsenderen – avsenderen kan se når du åpner e-posten": "Always show straight from the sender – the sender can see when you open the email"
 }

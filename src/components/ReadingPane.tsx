@@ -1,4 +1,4 @@
-import { tl, locale } from '../i18n';
+import { tl, locale, plural } from '../i18n';
 import { BellOff, Loader2, AlarmClock, Archive, CheckCircle2, FileText, Flag, FolderInput, Forward, Mail, MailOpen, MoreHorizontal, Pin, Reply, ReplyAll, Tag, Trash2 } from 'lucide-react';
 import type { Account, Category, Message } from '../types';
 import { colorFor, dueText, fullTime, initials } from '../util';
@@ -28,6 +28,10 @@ interface Props {
   onClearSelection: () => void;
   onFindFrom: (email: string) => void;
   bodyHtml: string;
+  /** Antall eksterne bilder som er skjult til brukeren trykker «Vis bilder» */
+  bildeSkjult?: number;
+  eksterneBilder?: boolean;
+  onVisBilder?: () => void;
   bodyLoading: boolean;
   bodyError?: string;
   onUnsubscribe: () => void;
@@ -161,8 +165,11 @@ export function ReadingPane(p: Props) {
               <button className="join-btn" onClick={() => window.open(j.url, '_blank')}><Video size={15} /> {joinLabel(j.provider)}</button></div>
           );
         })()}
+        {!p.bodyLoading && !p.bodyError && !!p.bildeSkjult && (
+          <div className="unsub"><span>{plural(p.bildeSkjult, 'Ett bilde er skjult for å beskytte deg.', '{0} bilder er skjult for å beskytte deg.')}</span><button onClick={p.onVisBilder}>{tl("Vis bilder")}</button></div>
+        )}
         {!p.bodyLoading && !p.bodyError && (
-          <EmailFrame html={p.bodyHtml} />
+          <EmailFrame html={p.bodyHtml} eksterne={p.eksterneBilder} />
         )}
       </div>
     </section>

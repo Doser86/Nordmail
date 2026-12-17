@@ -53,7 +53,7 @@ export interface ViddeMailApi {
   oauth: { ready: Fn<[], { microsoft: boolean; google: boolean }>; get: Fn<[], { microsoft: { clientId?: string }; google: { clientId?: string; clientSecret?: string } }>; set: Fn<[string, unknown], boolean> };
   mail: {
     folders: Fn<[], Folder[]>; messages: Fn<[], RawMessage[]>; message: Fn<[string], RawMessage | null>;
-    body: Fn<[string], { html: string; text: string; message: RawMessage; invite?: Invite | null; inviteResponse?: string | null }>; sync: Fn<[string?], unknown>;
+    body: Fn<[string, boolean?], { html: string; text: string; message: RawMessage; invite?: Invite | null; inviteResponse?: string | null; blokkert?: number; eksterne?: boolean }>; sync: Fn<[string?], unknown>;
     respondInvite: Fn<[string, 'accepted' | 'tentative' | 'declined', string?], { via: 'graph' | 'email'; added: boolean }>;
     setFlags: Fn<[string[], { seen?: boolean; flagged?: boolean }], void>; setLocal: Fn<[string[], Record<string, unknown>], void>;
     move: Fn<[string[], string], Record<string, string>>; remove: Fn<[string[]], void>; emptyFolder: Fn<[string], void>;
